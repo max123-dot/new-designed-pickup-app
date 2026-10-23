@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<script>
+    if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        document.documentElement.classList.remove('dark')
+    } else {
+        document.documentElement.classList.add('dark')
+    }
+</script>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>{% block title %}Owner Panel{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008751",
+                        "primary-vibrant": "#32d74b",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#04160e",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#062016",
+                        "surface-card-light": "#ffffff",
+                        "surface-card-dark": "#192d22",
+                        "border-light": "#e2e8f0",
+                        "border-dark": "#1e3a2a",
+                        "owner-gold": "#f59e0b",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-appear { animation: fade-in 0.45s ease both; }
+        
+        .sidebar-link.active {
+            background: rgba(17, 212, 131, 0.12);
+            color: #008751;
+            border-left: 4px solid #008751;
+            font-weight: 800;
+        }
+        .sidebar-link:not(.active):hover {
+            background: rgba(148, 163, 184, 0.05);
+        }
+        .dark .sidebar-link:not(.active):hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white min-h-screen flex transition-colors duration-300">
+
+    <!-- Sidebar -->
+    <aside class="w-64 border-r border-border-light dark:border-border-dark bg-white dark:bg-surface-dark flex flex-col sticky top-0 h-screen shrink-0 hidden md:flex">
+        <div class="p-6 border-b border-border-light dark:border-border-dark">
+            <div class="flex items-center gap-3">
+                <img src="{{ url_for('static', filename='images/emiral-logo.png') }}" alt="Logo" class="h-8 w-auto">
+                <div>
+                    <p class="font-bold text-sm text-slate-900 dark:text-white">Emiral Hub</p>
+                    <p class="text-[10px] text-owner-gold font-bold tracking-widest uppercase">Owner Panel</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="{{ url_for('owner_dashboard') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 transition-all {% if request.endpoint == 'owner_dashboard' %}active{% endif %}">
+                <span class="material-symbols-outlined">dashboard</span>
+                Overview
+            </a>
+            <a href="{{ url_for('owner_users') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 transition-all {% if request.endpoint == 'owner_users' %}active{% endif %}">
+                <span class="material-symbols-outlined">group</span>
+                Access Control
+            </a>
+            <a href="{{ url_for('owner_analytics') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 transition-all {% if request.endpoint == 'owner_analytics' %}active{% endif %}">
+                <span class="material-symbols-outlined">analytics</span>
+                Analytics
+            </a>
+            <a href="{{ url_for('owner_settings') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 transition-all {% if request.endpoint == 'owner_settings' %}active{% endif %}">
+                <span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-200 dark:border-border-card space-y-2">
+            <button onclick="toggleTheme()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                <span class="material-symbols-outlined theme-icon-sun hidden dark:block">light_mode</span>
+                <span class="material-symbols-outlined theme-icon-moon block dark:hidden">dark_mode</span>
+                <span class="theme-text">Switch Mode</span>
+            </button>
+            <a href="{{ url_for('logout') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-500 dark:text-red-400 hover:bg-red-500/10 transition-all">
+                <span class="material-symbols-outlined">logout</span>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto relative">
+        <!-- Mobile Header -->
+        <header class="md:hidden h-16 flex items-center justify-between px-5 border-b border-border-light dark:border-border-dark bg-white dark:bg-surface-dark sticky top-0 z-50">
+            <div class="flex items-center gap-3">
+                <img src="{{ url_for('static', filename='images/emiral-logo.png') }}" alt="Logo" class="h-8 w-auto">
+                <span class="font-bold text-sm">Owner Panel</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleTheme()" class="p-2 text-slate-500 dark:text-slate-400">
+                    <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                    <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+                </button>
+                <button onclick="toggleMobileMenu()" class="text-slate-500 dark:text-slate-400">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 md:p-8 lg:p-10 max-w-7xl mx-auto w-full">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="py-8 px-10 text-center border-t border-border-light dark:border-border-dark bg-white dark:bg-surface-dark/30">
+            <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-500 space-y-1 sm:space-y-0 font-medium">
+                <span>© 2026 Emiral Pickup Hub &nbsp;·&nbsp; Owner Panel</span><br class="sm:hidden">
+                <span class="hidden sm:inline">&nbsp;·&nbsp;</span>
+                <a href="{{ url_for('privacy_policy') }}" class="hover:text-primary-vibrant transition-colors">Privacy Policy</a> &nbsp;·&nbsp;
+                <a href="{{ url_for('terms_conditions') }}" class="hover:text-primary-vibrant transition-colors">Terms & Conditions</a><br class="sm:hidden">
+                <span class="hidden sm:inline">&nbsp;·&nbsp;</span>
+                <span>Built by <a href="https://wa.link/vo873l" target="_blank" class="text-primary hover:text-primary-vibrant font-bold transition-colors">Maxle Tech Conceptz</a></span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Mobile Menu Modal -->
+    <div id="mobileMenu" class="fixed inset-0 z-[60] hidden md:hidden">
+        <div class="absolute inset-0 bg-background-dark/95 backdrop-blur-md" onclick="toggleMobileMenu()"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-64 bg-surface-dark border-l border-border-card p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-8">
+                <span class="font-bold">Menu</span>
+                <button onclick="toggleMobileMenu()"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <nav class="space-y-4">
+                <a href="{{ url_for('owner_dashboard') }}" class="flex items-center gap-3 text-lg">Dashboard</a>
+                <a href="{{ url_for('owner_users') }}" class="flex items-center gap-3 text-lg">Access Control</a>
+                <a href="{{ url_for('owner_analytics') }}" class="flex items-center gap-3 text-lg">Analytics</a>
+                <a href="{{ url_for('owner_settings') }}" class="flex items-center gap-3 text-lg">Settings</a>
+                <hr class="border-border-card">
+                <a href="{{ url_for('logout') }}" class="flex items-center gap-3 text-red-400 text-lg">Logout</a>
+            </nav>
+        </div>
+    </div>
+
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

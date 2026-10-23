@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<script>
+    if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        document.documentElement.classList.remove('dark')
+    } else {
+        document.documentElement.classList.add('dark')
+    }
+</script>
+<script>
+    if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        document.documentElement.classList.remove('dark')
+    } else {
+        document.documentElement.classList.add('dark')
+    }
+</script>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Payment Required - Emiral Pickup Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008751",
+                        "primary-vibrant": "#32d74b",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#04160e",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#062016",
+                        "border-light": "#e2e8f0",
+                        "border-dark": "#1a3a2d",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"] }
+                }
+            }
+        }
+    
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+</script>
+    <style>
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.6;
+            }
+
+            70% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            border: 2px solid #008751;
+            animation: pulse-ring 2s ease-out infinite;
+        }
+
+        .float-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .fade-up-1 {
+            animation: fade-up 0.6s ease both;
+            animation-delay: 0.1s;
+        }
+
+        .fade-up-2 {
+            animation: fade-up 0.6s ease both;
+            animation-delay: 0.25s;
+        }
+
+        .fade-up-3 {
+            animation: fade-up 0.6s ease both;
+            animation-delay: 0.4s;
+        }
+
+        .fade-up-4 {
+            animation: fade-up 0.6s ease both;
+            animation-delay: 0.55s;
+        }
+
+        .shimmer-btn {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 40%, #ff6b6b 60%, #ef4444 100%);
+            background-size: 200% auto;
+            animation: shimmer 2.5s linear infinite;
+        }
+
+        .shimmer-btn:hover {
+            animation-play-state: paused;
+            background-position: right center;
+        }
+
+        .step-line::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 48px;
+            width: 2px;
+            height: calc(100% + 16px);
+            background: linear-gradient(to bottom, #1a3a2d, transparent);
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Ambient background blobs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div class="absolute top-[-100px] left-[-100px] w-[500px] h-[500px] rounded-full bg-primary/5 blur-[130px]">
+        </div>
+        <div class="absolute bottom-[-100px] right-[-100px] w-[400px] h-[400px] rounded-full bg-primary/8 blur-[110px]">
+        </div>
+        <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full bg-emerald-900/20 blur-[80px]">
+        </div>
+    </div>
+
+    <!-- Header bar -->
+    <header
+        class="h-16 flex items-center justify-between px-6 border-b border-border-light dark:border-border-dark bg-white dark:bg-surface-dark/80 backdrop-blur-sm sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <img src="{{ url_for('static', filename='images/emiral-logo.png') }}" alt="Emiral Hub"
+                class="h-8 w-auto rounded-lg">
+            <span class="font-bold text-base text-slate-900 dark:text-white">Emiral Pickup Hub</span>
+        </div>
+        <a href="{{ url_for('logout') }}"
+            class="flex items-center gap-2 text-sm text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors px-4 py-2 rounded-xl hover:bg-red-500/10">
+            <span class="material-symbols-outlined text-lg">logout</span>
+            <span class="hidden sm:inline font-bold">Logout</span>
+        </a>
+    </header>
+
+    <!-- Main content -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-8">
+        <div class="w-full max-w-lg">
+
+            <!-- Icon -->
+            <div class="flex justify-center mb-8 fade-up-1">
+                <div class="relative pulse-ring" style="--tw-border-opacity: 1; border-color: rgba(239, 68, 68, 0.5);">
+                    <div
+                        class="w-24 h-24 rounded-full bg-red-500/10 border-2 border-red-500/30 flex items-center justify-center float-icon">
+                        <span class="material-symbols-outlined text-red-500"
+                            style="font-size: 44px; font-variation-settings: 'FILL' 1;">warning</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Title block -->
+            <div class="text-center mb-8 fade-up-2">
+                <h1 class="text-3xl sm:text-4xl font-extrabold mb-3 leading-tight text-slate-900 dark:text-white">
+                    System Access<br>
+                    <span class="text-red-500">Suspended</span>
+                </h1>
+                <p class="text-slate-400 text-base leading-relaxed max-w-md mx-auto">
+                    A severe security alert has been triggered for this platform. All accounts have been temporarily
+                    locked out to prevent further unauthorized access.
+                </p>
+            </div>
+
+            <!-- Steps card -->
+            <div
+                class="bg-white dark:bg-surface-dark border border-red-500/20 dark:border-red-500/30 rounded-[2.5rem] p-8 mb-8 fade-up-3 relative overflow-hidden shadow-xl shadow-red-500/5">
+                <div class="absolute inset-0 bg-red-500/[0.02] pointer-events-none"></div>
+                <h2
+                    class="text-xs font-bold text-red-500 uppercase tracking-widest mb-6 relative z-10 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">gpp_maybe</span> Action Required
+                </h2>
+                <div class="space-y-6 relative z-10">
+                    <div class="flex flex-col gap-3 pb-6 border-b border-slate-100 dark:border-red-500/20">
+                        <p class="font-black text-slate-900 dark:text-white text-sm uppercase tracking-tight">CRITICAL NOTICE</p>
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed font-medium">
+                            The system has missed further security updates and constant maintenance, so all operations are
+                            suspended until further notice. Please contact your developer for more information.
+                        </p>
+                    </div>
+ 
+                    <div class="flex items-start gap-4 pt-2">
+                        <div class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-400/10 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-amber-500">contact_support</span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-900 dark:text-white text-sm">Contact Developer Urgently</p>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-1 leading-relaxed font-medium">
+                                System access cannot be restored until the outstanding requirements are cleared. Contact the
+                                main developer immediately to resolve this security hold.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Buttons -->
+            <div class="space-y-3 fade-up-4">
+                <!-- Primary contact button -->
+                <a href="https://wa.link/vo873l" target="_blank" rel="noopener noreferrer"
+                    class="shimmer-btn flex items-center justify-center gap-3 w-full rounded-xl py-4 text-slate-900 dark:text-white font-extrabold text-base shadow-[0_0_30px_rgba(239,68,68,0.25)] hover:shadow-[0_0_40px_rgba(239,68,68,0.45)] transition-shadow active:scale-[0.98]">
+                    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">chat</span>
+                    Contact Developer Now
+                </a>
+
+                <!-- Alternative contact option -->
+                <div class="flex items-center justify-center gap-2 pt-1 pb-1">
+                    <span class="material-symbols-outlined text-red-400 text-sm">warning</span>
+                    <p class="text-xs text-red-400/80 font-medium">Resolving this immediately will restore full access
+                        to your business operations.</p>
+                </div>
+
+                <!-- Secondary: re-check access (re-login) -->
+                <a href="{{ url_for('logout') }}"
+                    class="flex items-center justify-center gap-2 w-full rounded-xl py-3 border border-border-card text-slate-300 hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all text-sm font-medium active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-base">refresh</span>
+
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 text-center border-t border-border-light dark:border-border-dark bg-white dark:bg-surface-dark/30">
+        <p class="text-xs text-slate-500 dark:text-slate-500 font-medium">
+            Built with <span class="text-red-500 animate-pulse">♥</span> by
+            <a href="https://wa.link/vo873l" target="_blank" rel="noopener noreferrer"
+                class="font-bold text-primary dark:text-primary hover:text-primary-vibrant transition-colors">Maxle Tech Conceptz</a>
+        </p>
+    </footer>
+
+</body>
+
+</html>

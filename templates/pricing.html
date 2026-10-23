@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - Emiral Global</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030305;
+            --text-main: #ffffff;
+            --text-muted: #888890;
+            --accent-1: #00f260; /* Neon Green */
+            --accent-2: #f79d00; /* Golden Orange */
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --card-hover-bg: rgba(255, 255, 255, 0.05);
+            --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body, html {
+            width: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background-color: var(--accent-1);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(0, 242, 96, 0.4);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+        }
+        .hover-effect .cursor-dot {
+            width: 12px; height: 12px;
+            background-color: var(--accent-2);
+        }
+        .hover-effect .cursor-outline {
+            width: 60px; height: 60px;
+            border-color: rgba(247, 157, 0, 0.6);
+            background-color: rgba(247, 157, 0, 0.05);
+        }
+
+        /* Canvas Background */
+        #webgl-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 2rem 4rem;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100;
+            background: rgba(3, 3, 5, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700; font-size: 1.5rem; letter-spacing: 2px;
+            text-transform: uppercase; color: #fff; text-decoration: none;
+        }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-link {
+            color: var(--text-main); text-decoration: none; font-size: 1.15rem; font-weight: 400;
+            position: relative; padding: 0.5rem 0;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0%; height: 1px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        /* Buttons */
+        .btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 0.8rem 2rem; border-radius: 50px; color: #fff; text-decoration: none; font-weight: 600;
+            backdrop-filter: blur(10px); transition: var(--transition-smooth);
+            position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn:hover {
+            background: #fff; color: #000; box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); transform: translateY(-2px);
+        }
+        .btn:hover::before { left: 100%; }
+
+        .btn-primary {
+            background: transparent; border: none;
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            z-index: -1; border-radius: 100px; transition: opacity 0.3s ease;
+        }
+        .btn-primary::after {
+            content: ''; position: absolute; top: 2px; left: 2px; width: calc(100% - 4px); height: calc(100% - 4px);
+            background: var(--bg-color); z-index: -1; border-radius: 100px; transition: opacity 0.3s ease;
+        }
+        .btn-primary:hover::after { opacity: 0; }
+        .btn-primary:hover {
+            color: #000; box-shadow: 0 10px 30px rgba(0, 242, 96, 0.3); transform: scale(1.05);
+        }
+
+        /* Main Container */
+        main { position: relative; z-index: 1; padding-top: 150px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        .text-center { text-align: center; }
+        .gradient-text {
+            background: linear-gradient(to right, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+        .section-title { font-size: 4rem; font-weight: 700; margin-bottom: 1rem; line-height: 1.1; }
+        .section-subtitle { font-size: 1.4rem; color: var(--text-muted); max-width: 800px; margin: 0 auto 3rem; line-height: 1.6; }
+
+        /* Hero Floating Elements */
+        .hero-floating {
+            position: absolute; width: 100%; height: 100vh; top: 0; left: 0; pointer-events: none; z-index: -1;
+        }
+        .float-card {
+            position: absolute; background: var(--glass-bg); border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px); border-radius: 20px; padding: 1.5rem;
+            animation: float 8s ease-in-out infinite; opacity: 0.6;
+        }
+        .float-1 { top: 25%; left: 10%; width: 220px; animation-delay: 0s; transform: rotate(-5deg); }
+        .float-2 { top: 60%; right: 12%; width: 250px; animation-delay: 2s; transform: rotate(8deg); }
+        .float-3 { top: 15%; right: 20%; width: 180px; animation-delay: 4s; transform: rotate(15deg); }
+        
+        .mock-line { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-bottom: 12px; }
+        .mock-line.short { width: 60%; }
+        .mock-circle { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); margin-bottom: 1rem; opacity: 0.8; }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        /* Billing Toggle */
+        .billing-toggle-container {
+            display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 4rem; position: relative;
+        }
+        .toggle-label { font-weight: 600; font-size: 1.3rem; color: var(--text-muted); transition: color 0.3s; }
+        .toggle-label.active { color: var(--text-main); }
+        
+        .toggle-switch {
+            position: relative; width: 80px; height: 40px; background: var(--glass-bg);
+            border: 1px solid var(--glass-border); border-radius: 40px; transition: var(--transition-smooth);
+            display: flex; align-items: center; padding: 5px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .toggle-knob {
+            width: 30px; height: 30px; background: var(--accent-1); border-radius: 50%;
+            transition: var(--transition-smooth); transform: translateX(0);
+            box-shadow: 0 0 15px rgba(0, 242, 96, 0.6);
+        }
+        .yearly-active .toggle-switch { border-color: rgba(0, 242, 96, 0.4); }
+        .yearly-active .toggle-knob { transform: translateX(38px); }
+
+        .save-badge {
+            position: absolute; top: -25px; right: 50%; transform: translateX(120px);
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #000;
+            padding: 6px 14px; border-radius: 20px; font-size: 0.95rem; font-weight: 800; letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(247, 157, 0, 0.3); animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translate(120px, 0); }
+            50% { transform: translate(120px, -5px); }
+        }
+
+        /* Pricing Cards */
+        .pricing-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem; margin-bottom: 6rem;
+        }
+        .pricing-card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 2.5rem 2rem; backdrop-filter: blur(20px);
+            transition: var(--transition-smooth); display: flex; flex-direction: column;
+            position: relative; overflow: hidden;
+        }
+        .pricing-card::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, rgba(255,255,255,0.05), transparent 60%);
+            opacity: 0; transition: var(--transition-smooth); pointer-events: none;
+        }
+        .pricing-card:hover {
+            transform: translateY(-10px); background: var(--card-hover-bg); border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .pricing-card:hover::after { opacity: 1; }
+
+        .card-popular {
+            border-color: rgba(0, 242, 96, 0.4); background: rgba(0, 242, 96, 0.02); transform: scale(1.05); z-index: 2;
+        }
+        .card-popular:hover { transform: scale(1.05) translateY(-10px); border-color: rgba(0, 242, 96, 0.8); box-shadow: 0 0 40px rgba(0, 242, 96, 0.15); }
+        
+        .popular-tag {
+            position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
+            background: var(--accent-1); color: #000; padding: 8px 24px; border-radius: 24px;
+            font-size: 0.95rem; font-weight: 800; letter-spacing: 1px; box-shadow: 0 0 20px rgba(0, 242, 96, 0.4);
+        }
+
+        .plan-name { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px; }
+        .plan-price { font-size: 4rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700; margin-bottom: 1rem; position: relative; }
+        .plan-price span.price-period { font-size: 1.15rem; color: var(--text-muted); font-weight: 400; font-family: 'Outfit', sans-serif; }
+        
+        .price-val, .currency-symbol, .price-period { transition: opacity 0.3s ease; }
+        
+        .plan-desc { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem; line-height: 1.6; min-height: 50px; }
+        
+        .feature-list { list-style: none; flex-grow: 1; margin-bottom: 2.5rem; }
+        .feature-list li {
+            display: flex; align-items: flex-start; margin-bottom: 1.2rem; font-size: 1.1rem; color: #e2e8f0; line-height: 1.5;
+        }
+        .feature-list li svg { width: 20px; height: 20px; margin-right: 12px; flex-shrink: 0; color: var(--accent-1); margin-top: 2px; }
+
+        .price-val { transition: opacity 0.3s ease; }
+
+        /* Feature Matrix */
+        .matrix-section { margin-top: 8rem; margin-bottom: 8rem; }
+        .table-container { overflow-x: auto; border-radius: 24px; border: 1px solid var(--glass-border); background: var(--glass-bg); backdrop-filter: blur(10px); }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 1.5rem 2rem; border-bottom: 1px solid var(--glass-border); font-size: 1.15rem; }
+        th { background: rgba(3, 3, 5, 0.9); font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; position: sticky; top: 0; z-index: 10; }
+        td { color: #cbd5e1; transition: background 0.3s; }
+        tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        .th-feature { width: 30%; }
+        .check-icon { color: var(--accent-1); width: 24px; height: 24px; }
+        .dash-icon { color: var(--text-muted); width: 24px; height: 24px; }
+
+        /* ROI Section */
+        .roi-section { display: flex; align-items: center; justify-content: space-between; gap: 4rem; margin-bottom: 8rem; background: radial-gradient(circle at center, rgba(0, 242, 96, 0.05), transparent 70%); padding: 4rem 0; }
+        .roi-content { flex: 1; }
+        .roi-stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .roi-stat-card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2.5rem; text-align: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5); transition: var(--transition-smooth);
+        }
+        .roi-stat-card:hover { transform: translateY(-5px); border-color: var(--accent-1); }
+        .roi-num { font-size: 4rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--accent-1); margin-bottom: 0.5rem; }
+        .roi-text { color: var(--text-muted); font-size: 1.2rem; font-weight: 600; }
+
+        /* Testimonials */
+        .testimonials { margin-bottom: 8rem; }
+        .test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+        .test-card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2.5rem;
+            position: relative; transition: var(--transition-smooth);
+        }
+        .test-card:hover { border-color: rgba(255, 255, 255, 0.2); transform: translateY(-5px); }
+        .quote-icon { position: absolute; top: 1.5rem; right: 1.5rem; color: rgba(255,255,255,0.05); width: 60px; height: 60px; }
+        .test-text { font-size: 1.3rem; line-height: 1.7; margin-bottom: 2rem; color: #f1f5f9; font-style: italic; z-index: 1; position: relative; }
+        .test-author { display: flex; align-items: center; gap: 1.2rem; }
+        .author-img { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); padding: 2px; }
+        .author-img img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .author-name { font-weight: 700; font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; }
+        .author-role { font-size: 1rem; color: var(--accent-2); }
+
+        /* FAQ Section */
+        .faq-section { max-width: 800px; margin: 0 auto 8rem; }
+        .faq-item { border-bottom: 1px solid var(--glass-border); padding: 2rem 0; cursor: pointer; }
+        .faq-question { display: flex; justify-content: space-between; align-items: center; font-size: 1.5rem; font-weight: 600; font-family: 'Space Grotesk', sans-serif; transition: color 0.3s; }
+        .faq-question:hover { color: var(--accent-1); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; color: var(--text-muted); line-height: 1.7; font-size: 1.15rem; margin-top: 0; opacity: 0; }
+        .faq-item.active .faq-answer { max-height: 300px; margin-top: 1.5rem; opacity: 1; }
+        .faq-icon { width: 28px; height: 28px; transition: transform 0.4s ease; color: var(--accent-1); }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+
+        /* Final CTA */
+        .final-cta {
+            background: linear-gradient(135deg, rgba(0, 242, 96, 0.1), rgba(247, 157, 0, 0.1));
+            border: 1px solid var(--glass-border); border-radius: 30px; padding: 8rem 3rem; text-align: center; margin-bottom: 6rem;
+            position: relative; overflow: hidden;
+        }
+        .final-cta::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(0,242,96,0.1), transparent 50%); animation: spin 20s linear infinite; pointer-events: none;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Footer */
+        footer { border-top: 1px solid var(--glass-border); padding: 4rem 2rem; text-align: center; color: var(--text-muted); background: rgba(3, 3, 5, 0.9); font-size: 1.1rem; }
+        .footer-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.8rem; letter-spacing: 2px; color: #fff; margin-bottom: 1rem; display: inline-block; }
+
+        @media (max-width: 1200px) {
+            .card-popular { transform: none; }
+            .card-popular:hover { transform: translateY(-10px); }
+        }
+        @media (max-width: 768px) {
+            .section-title { font-size: 2.5rem; }
+            .roi-section { flex-direction: column; }
+            .test-grid { grid-template-columns: 1fr; }
+            .hero-floating { display: none; }
+            header { padding: 1.5rem; }
+            main { padding-top: 100px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- Background Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Header -->
+    <header>
+        <a href="/" class="logo interactable">Emiral</a>
+        <div class="nav-links">
+            <a href="/" class="nav-link interactable">Home</a>
+            <a href="/pricing" class="nav-link interactable" style="color: var(--accent-1);">Pricing</a>
+            <a href="{{ url_for('login') }}" class="btn interactable">Portal Login</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Floating Elements -->
+        <div class="hero-floating">
+            <div class="float-card float-1">
+                <div class="mock-circle"></div>
+                <div class="mock-line"></div>
+                <div class="mock-line short"></div>
+            </div>
+            <div class="float-card float-2">
+                <div class="mock-line" style="margin-bottom:20px;"></div>
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <div style="width:40%; height:40px; background:rgba(0,242,96,0.2); border-radius:8px;"></div>
+                    <div style="width:60%; height:40px; background:rgba(247,157,0,0.2); border-radius:8px;"></div>
+                </div>
+            </div>
+            <div class="float-card float-3">
+                <div style="font-size: 2rem; font-weight:800; color:var(--accent-1); margin-bottom:10px;">+18%</div>
+                <div class="mock-line short"></div>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Hero Section -->
+            <div class="text-center" style="margin-bottom: 4rem; position: relative; z-index: 2;">
+                <h1 class="section-title">Scale Your Franchise Operations <br><span class="gradient-text">Without Limits</span></h1>
+                <p class="section-subtitle">Centralize management, automate payouts, unify finances, and empower your team. Build an enterprise-grade infrastructure instantly.</p>
+            </div>
+
+            <!-- Toggles Row -->
+            <div style="display: flex; gap: 4rem; justify-content: center; align-items: center; margin-bottom: 4rem; flex-wrap: wrap;">
+                
+                <!-- Currency Toggle -->
+                <div class="billing-toggle-container interactable" id="currency-toggle-wrapper" style="margin-bottom: 0;">
+                    <div class="toggle-label active" id="label-ngn">₦ NGN</div>
+                    <div class="toggle-switch" id="currency-toggle-btn">
+                        <div class="toggle-knob"></div>
+                    </div>
+                    <div class="toggle-label" id="label-usd">$ USD</div>
+                </div>
+
+                <!-- Billing Toggle -->
+                <div class="billing-toggle-container interactable" id="billing-toggle-wrapper" style="margin-bottom: 0;">
+                    <div class="save-badge">SAVE 20%</div>
+                    <div class="toggle-label active" id="label-monthly">Monthly</div>
+                    <div class="toggle-switch" id="toggle-btn">
+                        <div class="toggle-knob"></div>
+                    </div>
+                    <div class="toggle-label" id="label-yearly">Yearly</div>
+                </div>
+
+            </div>
+
+            <!-- Pricing Cards -->
+            <div class="pricing-grid">
+                
+                <!-- Starter -->
+                <div class="pricing-card interactable">
+                    <div class="plan-name">Starter</div>
+                    <div class="plan-price"><span class="currency-symbol">₦</span><span class="price-val" data-ngn-monthly="43,500" data-ngn-yearly="435,000" data-usd-monthly="29" data-usd-yearly="290">43,500</span><span class="price-period">/month</span></div>
+                    <p class="plan-desc">Essential features to get your pickup operations started with solid infrastructure.</p>
+                    
+                    <ul class="feature-list">
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Products & Receipts</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Basic Finance Tracking</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 3 Users</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 1 Franchise Center</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Email Support</li>
+                    </ul>
+                    
+                    <a href="{{ url_for('login') }}" class="btn interactable" style="margin-top: auto;">Start Free Trial</a>
+                </div>
+
+                <!-- Professional -->
+                <div class="pricing-card card-popular interactable">
+                    <div class="popular-tag">MOST POPULAR</div>
+                    <div class="plan-name" style="color: var(--accent-1);">Professional</div>
+                    <div class="plan-price"><span class="currency-symbol">₦</span><span class="price-val" data-ngn-monthly="148,500" data-ngn-yearly="1,485,000" data-usd-monthly="99" data-usd-yearly="990">148,500</span><span class="price-period">/month</span></div>
+                    <p class="plan-desc">Advanced tools and higher limits designed for rapidly expanding franchise networks.</p>
+                    
+                    <ul class="feature-list">
+                        <li style="font-weight: 600; color: #fff;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Everything in Starter</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Product Payouts & Withdrawals</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Detailed Financial Reports</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 10 Users</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 5 Franchise Centers</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Role Management</li>
+                    </ul>
+                    
+                    <a href="{{ url_for('login') }}" class="btn btn-primary interactable" style="margin-top: auto;">Upgrade to Professional</a>
+                </div>
+
+                <!-- Business -->
+                <div class="pricing-card interactable">
+                    <div class="plan-name">Business</div>
+                    <div class="plan-price"><span class="currency-symbol">₦</span><span class="price-val" data-ngn-monthly="298,500" data-ngn-yearly="2,985,000" data-usd-monthly="199" data-usd-yearly="1,990">298,500</span><span class="price-period">/month</span></div>
+                    <p class="plan-desc">Comprehensive solutions providing deep analytics for high-volume operations.</p>
+                    
+                    <ul class="feature-list">
+                        <li style="font-weight: 600; color: #fff;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Everything in Professional</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Up to 250 Users</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Up to 300 Franchise Centers</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Advanced Analytics & Exporting</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Comprehensive Audit Logs</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Advanced Permissions</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Priority Support</li>
+                    </ul>
+                    
+                    <a href="{{ url_for('login') }}" class="btn interactable" style="margin-top: auto;">Get Business</a>
+                </div>
+
+                <!-- Enterprise -->
+                <div class="pricing-card interactable">
+                    <div class="plan-name">Enterprise</div>
+                    <div class="plan-price" style="font-size: 2.2rem; align-items: center; margin-top: 1rem; margin-bottom: 1.8rem; background: linear-gradient(to right, #cbd5e1, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Custom</div>
+                    <p class="plan-desc">Tailored infrastructure, SLAs, and features for enterprise-scale organizations.</p>
+                    
+                    <ul class="feature-list">
+                        <li style="font-weight: 600; color: #fff;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Everything in Business</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> White Label Branding</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Custom Integrations & Dev</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Dedicated Account Manager</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> SLA & Premium Support</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Team Training</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Custom User Limits</li>
+                        <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Custom Franchise Limits</li>
+                    </ul>
+                    
+                    <a href="mailto:sales@emiral.com" class="btn interactable" style="margin-top: auto;">Contact Sales</a>
+                </div>
+
+            </div>
+
+            <!-- Feature Comparison -->
+            <div class="matrix-section">
+                <div class="text-center" style="margin-bottom: 3rem;">
+                    <h2 class="section-title" style="font-size: 2.5rem;">Compare Plans</h2>
+                    <p class="section-subtitle">Find the perfect tier for your operational needs.</p>
+                </div>
+                <div class="table-container interactable">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="th-feature">Features</th>
+                                <th>Starter</th>
+                                <th style="color: var(--accent-1);">Professional</th>
+                                <th>Business</th>
+                                <th>Enterprise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Franchise Centers</td>
+                                <td>1</td>
+                                <td>5</td>
+                                <td>300</td>
+                                <td>Custom Limits</td>
+                            </tr>
+                            <tr>
+                                <td>Users</td>
+                                <td>3</td>
+                                <td>10</td>
+                                <td>250</td>
+                                <td>Custom Limits</td>
+                            </tr>
+                            <tr>
+                                <td>Products & Receipts</td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                            </tr>
+                            <tr>
+                                <td>Product Payouts</td>
+                                <td><svg class="dash-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                            </tr>
+                            <tr>
+                                <td>Role Management</td>
+                                <td><svg class="dash-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                                <td>Advanced</td>
+                                <td>Custom</td>
+                            </tr>
+                            <tr>
+                                <td>Audit Logs</td>
+                                <td><svg class="dash-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></td>
+                                <td><svg class="dash-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                            </tr>
+                            <tr>
+                                <td>White Labeling</td>
+                                <td><svg class="dash-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></td>
+                                <td><svg class="dash-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></td>
+                                <td><svg class="dash-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></td>
+                                <td><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></td>
+                            </tr>
+                            <tr>
+                                <td>Support Level</td>
+                                <td>Email</td>
+                                <td>Email + Chat</td>
+                                <td>Priority 24/7</td>
+                                <td>Dedicated + SLA</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ROI Section -->
+            <div class="roi-section interactable">
+                <div class="roi-content">
+                    <h2 class="section-title" style="font-size: 2.8rem;">Transform Your Operational Efficiency</h2>
+                    <p class="section-subtitle" style="margin-left: 0;">Enterprises running on Emiral experience massive reductions in administrative overhead and unprecedented clarity in financial operations across all franchise centers.</p>
+                </div>
+                <div class="roi-stats">
+                    <div class="roi-stat-card">
+                        <div class="roi-num">40+</div>
+                        <div class="roi-text">Hours Saved Weekly</div>
+                    </div>
+                    <div class="roi-stat-card">
+                        <div class="roi-num">99%</div>
+                        <div class="roi-text">Reconciliation Accuracy</div>
+                    </div>
+                    <div class="roi-stat-card">
+                        <div class="roi-num">3x</div>
+                        <div class="roi-text">Faster Payouts</div>
+                    </div>
+                    <div class="roi-stat-card">
+                        <div class="roi-num">100%</div>
+                        <div class="roi-text">Visibility</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonials -->
+            <div class="testimonials">
+                <div class="text-center" style="margin-bottom: 3rem;">
+                    <h2 class="section-title" style="font-size: 2.5rem;">Trusted by Top Franchises</h2>
+                </div>
+                <div class="test-grid">
+                    <div class="test-card interactable">
+                        <svg class="quote-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                        <p class="test-text">"Emiral has completely changed how we handle payouts. We used to spend days reconciling receipts across our 15 centers, now it takes minutes. Absolute game changer."</p>
+                        <div class="test-author">
+                            <div class="author-img"><img src="https://i.pravatar.cc/150?img=32" alt="Avatar"></div>
+                            <div>
+                                <div class="author-name">Sarah Jenkins</div>
+                                <div class="author-role">Operations Director, SwiftPickup</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="test-card interactable">
+                        <svg class="quote-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                        <p class="test-text">"The role management and financial isolation between franchise centers provides the exact security and auditing capability our enterprise board requires."</p>
+                        <div class="test-author">
+                            <div class="author-img"><img src="https://i.pravatar.cc/150?img=11" alt="Avatar"></div>
+                            <div>
+                                <div class="author-name">Marcus Chen</div>
+                                <div class="author-role">CFO, PrimeLogistics</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="test-card interactable">
+                        <svg class="quote-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                        <p class="test-text">"Scaling from 2 centers to 25 was seamless. Emiral's platform handled the increased transaction volume without missing a single beat. The analytics are superb."</p>
+                        <div class="test-author">
+                            <div class="author-img"><img src="https://i.pravatar.cc/150?img=47" alt="Avatar"></div>
+                            <div>
+                                <div class="author-name">Elena Rodriguez</div>
+                                <div class="author-role">Founder, UrbanDrop</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="faq-section">
+                <div class="text-center" style="margin-bottom: 3rem;">
+                    <h2 class="section-title" style="font-size: 2.5rem;">Frequently Asked Questions</h2>
+                </div>
+                
+                <div class="faq-item interactable">
+                    <div class="faq-question">
+                        Can I switch plans later?
+                        <svg class="faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </div>
+                    <div class="faq-answer">
+                        Absolutely. You can upgrade or downgrade your plan at any time from your billing dashboard. Prorated charges or credits will be automatically applied to your account.
+                    </div>
+                </div>
+                <div class="faq-item interactable">
+                    <div class="faq-question">
+                        What counts as a "User"?
+                        <svg class="faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </div>
+                    <div class="faq-answer">
+                        A user is any team member with an active login to the portal. This includes Managers, Admins, and Owners. Customers interacting with your storefront do not count towards this limit.
+                    </div>
+                </div>
+                <div class="faq-item interactable">
+                    <div class="faq-question">
+                        Do you offer custom integrations?
+                        <svg class="faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </div>
+                    <div class="faq-answer">
+                        Yes! Our Enterprise tier includes access to custom API integrations and dedicated development time to ensure Emiral connects perfectly with your existing ERP or accounting software.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final CTA -->
+            <div class="final-cta interactable">
+                <h2 class="section-title" style="font-size: 3rem; margin-bottom: 1.5rem;">Ready to upgrade your infrastructure?</h2>
+                <p class="section-subtitle" style="color: #fff; margin-bottom: 2.5rem;">Join the enterprise leaders managing millions in daily payouts on Emiral.</p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 1.2rem 4rem; font-size: 1.2rem;">Start Scaling Today</a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-logo">Emiral</div>
+            <p>© 2026 Emiral Global. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- CUSTOM CURSOR LOGIC ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let outlineX = mouseX;
+        let outlineY = mouseY;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            cursorDot.style.left = `${mouseX}px`;
+            cursorDot.style.top = `${mouseY}px`;
+        });
+
+        function animateCursor() {
+            let distX = mouseX - outlineX;
+            let distY = mouseY - outlineY;
+
+            outlineX += distX * 0.15;
+            outlineY += distY * 0.15;
+
+            cursorOutline.style.left = `${outlineX}px`;
+            cursorOutline.style.top = `${outlineY}px`;
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Hover effects
+        const interactables = document.querySelectorAll('.interactable, a, button, .faq-item, .pricing-card');
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hover-effect'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hover-effect'));
+        });
+
+        // --- STUNNING CANVAS ANIMATION (Fluid/Network) ---
+        const canvas = document.getElementById('webgl-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+        const particleCount = window.innerWidth < 768 ? 40 : 100;
+
+        const safeColors = ['#00f260', '#00df55', '#f79d00', '#ffb732', '#1a2a22'];
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', initCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.baseSize = Math.random() * 2 + 0.5;
+                this.size = this.baseSize;
+                this.color = safeColors[Math.floor(Math.random() * safeColors.length)];
+                this.trail = [];
+                this.maxTrailLength = Math.floor(Math.random() * 15) + 5;
+                this.angle = Math.random() * Math.PI * 2;
+                this.spin = (Math.random() - 0.5) * 0.1;
+            }
+
+            update() {
+                let dx = mouseX - this.x;
+                let dy = mouseY - this.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 150) {
+                    let force = (150 - dist) / 150;
+                    this.vx -= (dx / dist) * force * 0.5;
+                    this.vy -= (dy / dist) * force * 0.5;
+                    this.size = this.baseSize * 3;
+                } else {
+                    this.size = this.baseSize;
+                }
+
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+
+                this.angle += this.spin;
+                this.vx += Math.cos(this.angle) * 0.05;
+                this.vy += Math.sin(this.angle) * 0.05;
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0) this.x = width;
+                if (this.x > width) this.x = 0;
+                if (this.y < 0) this.y = height;
+                if (this.y > height) this.y = 0;
+
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.maxTrailLength) {
+                    this.trail.shift();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+
+                if (this.trail.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let i = 1; i < this.trail.length; i++) {
+                        let d = Math.abs(this.trail[i].x - this.trail[i - 1].x);
+                        if (d < width / 2) {
+                            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                        } else {
+                            ctx.moveTo(this.trail[i].x, this.trail[i].y);
+                        }
+                    }
+                    ctx.strokeStyle = this.color;
+                    ctx.globalAlpha = 0.4;
+                    ctx.lineWidth = this.size * 0.5;
+                    ctx.stroke();
+                    ctx.globalAlpha = 1.0;
+                }
+            }
+        }
+
+        function createParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateCanvas() {
+            ctx.fillStyle = 'rgba(3, 3, 5, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                let p1 = particles[i];
+                p1.update();
+                p1.draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    let dx = p1.x - p2.x;
+                    let dy = p1.y - p2.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        let alpha = 1 - (dist / 120);
+                        ctx.strokeStyle = `rgba(0, 242, 96, ${alpha * 0.15})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+
+        initCanvas();
+        createParticles();
+        animateCanvas();
+
+        // --- TOGGLE LOGIC (Currency & Billing) ---
+        const billingWrapper = document.getElementById('billing-toggle-wrapper');
+        const currencyWrapper = document.getElementById('currency-toggle-wrapper');
+        const priceVals = document.querySelectorAll('.price-val');
+        const pricePeriods = document.querySelectorAll('.price-period');
+        const currencySymbols = document.querySelectorAll('.currency-symbol');
+        
+        let isYearly = false;
+        let isUSD = localStorage.getItem('emiral_currency') === 'USD';
+
+        if (isUSD) {
+            currencyWrapper.classList.add('yearly-active');
+            document.getElementById('label-ngn').classList.remove('active');
+            document.getElementById('label-usd').classList.add('active');
+        }
+
+        function updatePrices() {
+            priceVals.forEach(val => val.style.opacity = 0);
+            pricePeriods.forEach(period => period.style.opacity = 0);
+            currencySymbols.forEach(sym => sym.style.opacity = 0);
+
+            setTimeout(() => {
+                priceVals.forEach(val => {
+                    if (isUSD && !isYearly) val.innerText = val.getAttribute('data-usd-monthly');
+                    if (isUSD && isYearly) val.innerText = val.getAttribute('data-usd-yearly');
+                    if (!isUSD && !isYearly) val.innerText = val.getAttribute('data-ngn-monthly');
+                    if (!isUSD && isYearly) val.innerText = val.getAttribute('data-ngn-yearly');
+                    val.style.opacity = 1;
+                });
+
+                pricePeriods.forEach(period => {
+                    period.innerText = isYearly ? '/year' : '/month';
+                    period.style.opacity = 1;
+                });
+
+                currencySymbols.forEach(sym => {
+                    sym.innerText = isUSD ? '$' : '₦';
+                    sym.style.opacity = 1;
+                });
+            }, 300);
+        }
+
+        updatePrices();
+
+        billingWrapper.addEventListener('click', () => {
+            isYearly = !isYearly;
+            
+            if(isYearly) {
+                billingWrapper.classList.add('yearly-active');
+                document.getElementById('label-monthly').classList.remove('active');
+                document.getElementById('label-yearly').classList.add('active');
+            } else {
+                billingWrapper.classList.remove('yearly-active');
+                document.getElementById('label-yearly').classList.remove('active');
+                document.getElementById('label-monthly').classList.add('active');
+            }
+            updatePrices();
+        });
+
+        currencyWrapper.addEventListener('click', () => {
+            isUSD = !isUSD;
+            localStorage.setItem('emiral_currency', isUSD ? 'USD' : 'NGN');
+            
+            if(isUSD) {
+                currencyWrapper.classList.add('yearly-active');
+                document.getElementById('label-ngn').classList.remove('active');
+                document.getElementById('label-usd').classList.add('active');
+            } else {
+                currencyWrapper.classList.remove('yearly-active');
+                document.getElementById('label-usd').classList.remove('active');
+                document.getElementById('label-ngn').classList.add('active');
+            }
+            updatePrices();
+        });
+
+        // --- FAQ ACCORDION LOGIC ---
+        const faqs = document.querySelectorAll('.faq-item');
+        faqs.forEach(faq => {
+            faq.addEventListener('click', () => {
+                const isActive = faq.classList.contains('active');
+                faqs.forEach(f => f.classList.remove('active'));
+                if(!isActive) faq.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

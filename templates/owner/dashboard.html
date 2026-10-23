@@ -1,0 +1,135 @@
+{% extends 'owner/base.html' %}
+
+{% block title %}Owner Dashboard - Emiral Hub{% endblock %}
+
+{% block content %}
+<div class="mb-10">
+    <h1 class="text-3xl font-extrabold flex items-center gap-3 text-slate-900 dark:text-white tracking-tight">
+        <span class="material-symbols-outlined text-owner-gold text-4xl" style="font-variation-settings:'FILL' 1">shield_person</span>
+        System Overview
+    </h1>
+    <p class="text-slate-500 dark:text-slate-400 mt-2 font-medium">Global health and status of the Emiral Pickup network.</p>
+</div>
+
+<!-- Key Stats Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+    <div class="card-appear bg-white dark:bg-surface-card-dark border border-border-light dark:border-border-dark p-6 rounded-[2.5rem] shadow-sm shadow-slate-200/50 dark:shadow-none">
+        <div class="flex justify-between items-start mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-owner-gold/10 flex items-center justify-center text-owner-gold">
+                <span class="material-symbols-outlined">storefront</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Network</span>
+        </div>
+        <p class="text-4xl font-black text-slate-900 dark:text-white">{{ total_centers }}</p>
+        <p class="text-sm text-slate-400 mt-1 font-medium">Total Centers</p>
+    </div>
+
+    <div class="card-appear bg-white dark:bg-surface-card-dark border border-border-light dark:border-border-dark p-6 rounded-[2.5rem] shadow-sm shadow-slate-200/50 dark:shadow-none" style="animation-delay: 0.1s">
+        <div class="flex justify-between items-start mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-primary/10 flex items-center justify-center text-primary-vibrant dark:text-primary">
+                <span class="material-symbols-outlined">account_balance_wallet</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Capital</span>
+        </div>
+        <p class="text-4xl font-black text-slate-900 dark:text-white">₦{{ "{:,.0f}".format(total_system_balance) }}</p>
+        <p class="text-sm text-slate-400 mt-1 font-medium">Current Balance</p>
+    </div>
+
+    <div class="card-appear bg-white dark:bg-surface-card-dark border border-border-light dark:border-border-dark p-6 rounded-[2.5rem] shadow-sm shadow-slate-200/50 dark:shadow-none" style="animation-delay: 0.2s">
+        <div class="flex justify-between items-start mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500">
+                <span class="material-symbols-outlined">receipt_long</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Operations</span>
+        </div>
+        <p class="text-4xl font-black text-slate-900 dark:text-white">{{ pending_receipts }}</p>
+        <p class="text-sm text-slate-400 mt-1 font-medium">Pending Receipts</p>
+    </div>
+
+    <div class="card-appear bg-white dark:bg-surface-card-dark border border-border-light dark:border-border-dark p-6 rounded-[2.5rem] shadow-sm shadow-slate-200/50 dark:shadow-none" style="animation-delay: 0.3s">
+        <div class="flex justify-between items-start mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center text-purple-500">
+                <span class="material-symbols-outlined">group</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Users</span>
+        </div>
+        <p class="text-4xl font-black text-slate-900 dark:text-white">{{ users_count }}</p>
+        <p class="text-sm text-slate-400 mt-1 font-medium">Managed Accounts</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Payment Access Card -->
+    <div class="lg:col-span-2 bg-white dark:bg-surface-card-dark border border-border-light dark:border-border-dark rounded-[2.5rem] overflow-hidden shadow-sm shadow-slate-200/50 dark:shadow-none">
+        <div class="p-6 border-b border-border-light dark:border-border-dark flex items-center justify-between bg-slate-50/50 dark:bg-white/5">
+            <h2 class="font-extrabold text-lg flex items-center gap-2 text-slate-900 dark:text-white">
+                <span class="material-symbols-outlined text-primary">key</span>
+                Payment Control
+            </h2>
+            <div class="flex gap-2">
+                <div class="px-3 py-1 rounded-full bg-green-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase tracking-tighter border border-emerald-200 dark:border-emerald-500/20">
+                    {{ confirmed_count }} Confirmed
+                </div>
+                <div class="px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[10px] font-black uppercase tracking-tighter border border-red-200 dark:border-red-500/20">
+                    {{ pending_count }} Pending
+                </div>
+            </div>
+        </div>
+        <div class="p-8 text-center space-y-8">
+            <p class="text-slate-500 dark:text-slate-400 font-medium">Control who has access to the application by confirming their license payments.</p>
+            <div class="flex justify-center">
+                <div class="grid grid-cols-2 gap-4 w-full max-w-sm">
+                    <div class="p-6 bg-slate-50 dark:bg-background-dark rounded-[2.5rem] border border-slate-100 dark:border-border-dark">
+                        <p class="text-3xl font-black text-slate-900 dark:text-white">{{ confirmed_count }}</p>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Active</p>
+                    </div>
+                    <div class="p-6 bg-slate-50 dark:bg-background-dark rounded-[2.5rem] border border-slate-100 dark:border-border-dark">
+                        <p class="text-3xl font-black text-red-500">{{ pending_count }}</p>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Locked</p>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('owner_users') }}" class="inline-flex items-center gap-3 bg-primary text-white dark:text-background-dark px-10 py-4 rounded-2xl font-black hover:bg-primary-vibrant transition-all shadow-xl shadow-primary/20">
+                Manage Access
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Insights -->
+    <div class="space-y-6">
+        <div class="bg-white dark:bg-surface-card-dark border border-border-light dark:border-border-dark rounded-[2rem] p-8 shadow-sm shadow-slate-200/50 dark:shadow-none relative overflow-hidden group transition-all hover:shadow-lg">
+            <div class="absolute -right-4 -bottom-4 opacity-[0.03] dark:opacity-5 group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-9xl">savings</span>
+            </div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">Total Withdrawals</h3>
+            <p class="text-3xl font-black text-slate-900 dark:text-white mb-2">₦{{ "{:,.2f}".format(total_withdrawn) }}</p>
+            <div class="h-2 w-full bg-slate-100 dark:bg-background-dark rounded-full overflow-hidden">
+                <div class="h-full bg-primary-vibrant dark:bg-primary animate-pulse" style="width: 65%"></div>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-4 italic font-medium">System-wide payout volume</p>
+        </div>
+
+        <div class="bg-white dark:bg-surface-card-dark border border-border-light dark:border-border-dark rounded-[2rem] p-8 shadow-sm shadow-slate-200/50 dark:shadow-none relative overflow-hidden group transition-all hover:shadow-lg">
+             <div class="absolute -right-4 -bottom-4 opacity-[0.03] dark:opacity-5 group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-9xl">monitoring</span>
+            </div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">System Health</h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-500 font-medium">Database</span>
+                    <span class="flex items-center gap-1.5 text-[10px] font-black text-emerald-500">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ONLINE
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-500 font-medium">Storage</span>
+                    <span class="flex items-center gap-1.5 text-[10px] font-black text-emerald-500">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ACTIVE
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

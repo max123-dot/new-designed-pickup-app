@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <!-- ADAPTIVE VIEWPORT: device-width for true mobile rendering -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <script>
+        if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+            document.documentElement.classList.remove('dark')
+        } else {
+            document.documentElement.classList.add('dark')
+        }
+    </script>
+    <title>Super Admin Dashboard - Emiral Pickup Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008751",
+                        "primary-vibrant": "#32d74b",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#04160e",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#062016",
+                        "border-light": "#e2e8f0",
+                        "border-dark": "#1a3a2d",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+</script>
+    <!-- Intro.js for onboarding tour -->
+    <link rel="stylesheet" href="https://unpkg.com/intro.js/minified/introjs.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/introjs-emiral.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar-toggle.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-adaptive.css') }}">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased transition-colors duration-300">
+    <!-- Header -->
+    <header class="h-16 flex items-center justify-between px-6 border-b border-border-light dark:border-border-dark bg-white dark:bg-surface-dark sticky top-0 z-[60]">
+        <div class="flex items-center gap-4">
+            <button id="sidebarToggle" class="p-2 hover:bg-slate-700 rounded-lg transition-colors"
+                aria-label="Toggle Sidebar">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+            <div class="flex items-center gap-2">
+                <img src="{{ url_for('static', filename='images/emiral-logo.png') }}" alt="Emiral Hub" class="h-8 w-auto">
+                <span class="font-bold text-lg text-slate-900 dark:text-white">Emiral Hub</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors text-slate-400" title="Toggle Theme">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+            <a href="{{ url_for('logout') }}" class="hidden md:flex p-2 text-red-400 hover:bg-red-500/10 rounded-lg" title="Logout">
+                <span class="material-symbols-outlined">logout</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="fixed top-20 right-4 z-50 space-y-2">
+        {% for category, message in messages %}
+        <div
+            class="max-w-md px-6 py-4 rounded-lg shadow-lg {% if category == 'success' %}bg-green-500{% elif category == 'danger' %}bg-red-500{% elif category == 'warning' %}bg-yellow-500{% else %}bg-blue-500{% endif %} text-slate-900 dark:text-white">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="flex h-[calc(100vh-4rem)] relative">
+        <!-- Sidebar Overlay -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-30 hidden pointer-events-none"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="fixed w-64 bg-white dark:bg-surface-dark border-r border-border-light dark:border-border-dark p-6 h-[calc(100vh-4rem)] z-50 transition-transform duration-300 flex flex-col">
+            <nav class="space-y-2 flex-1 overflow-y-auto pb-4">
+                <a href="{{ url_for('admin_dashboard') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_dashboard' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">dashboard</span><span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('admin_centers') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_centers' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">store</span><span>Centers</span>
+                </a>
+                <a href="{{ url_for('admin_stock') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_stock' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">inventory_2</span><span>Stock</span>
+                </a>
+                <a href="{{ url_for('admin_payouts') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_payouts' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">attach_money</span><span>Product Payouts</span>
+                </a>
+                <a href="{{ url_for('admin_receipts') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_receipts' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">receipt</span><span>Receipts</span>
+                </a>
+                <a href="{{ url_for('admin_finances') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_finances' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">payments</span><span>Finances</span>
+                </a>
+                <a href="{{ url_for('admin_withdrawals') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_withdrawals' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">account_balance</span><span>Withdrawals</span>
+                </a>
+                <a href="{{ url_for('admin_users') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_users' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">group</span><span>Users</span>
+                </a>
+                <a href="{{ url_for('admin_products') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_products' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">inventory</span><span>Products</span>
+                </a>
+            </nav>
+
+            <!-- Sidebar User Profile -->
+            <div class="p-4 border-t border-border-light dark:border-border-dark mt-auto">
+                <div class="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-50 dark:bg-primary/5 mb-2">
+                    <div class="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-primary text-lg">admin_panel_settings</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white truncate">Super Admin</p>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-wider truncate">Administrator</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-500 hover:bg-red-500/5 transition-colors w-full">
+                    <span class="material-symbols-outlined text-lg">logout</span>
+                    <span class="text-sm font-bold">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="mainContent" class="flex-1 overflow-y-auto p-8 ml-64 transition-all duration-300">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Super Admin Dashboard</h1>
+                        <p class="text-slate-500 dark:text-slate-400 font-medium mt-1">Overview of your pickup hub network</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="introJs().start()" class="p-3 rounded-xl bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-400 hover:text-primary transition-all shadow-sm">
+                            <span class="material-symbols-outlined">help</span>
+                        </button>
+                        <a href="{{ url_for('admin_center_create') }}" class="px-6 py-3 bg-primary text-white font-black rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center gap-2">
+                            <span class="material-symbols-outlined">add_business</span>
+                            <span>Add Hub</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ===== MOBILE PRIMARY ACTIONS (first, most important) ===== -->
+                <div class="md:hidden mb-6 space-y-3">
+                    <a href="{{ url_for('admin_receipts') }}" class="mobile-action-btn primary">
+                        <span class="material-symbols-outlined">receipt_long</span>
+                        Review Receipts
+                        {% if pending_receipts > 0 %}
+                        <span class="ml-auto bg-white/20 text-slate-900 dark:text-white text-xs font-bold px-2 py-0.5 rounded-full">{{
+                            pending_receipts }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ url_for('admin_finances') }}" class="mobile-action-btn secondary">
+                        <span class="material-symbols-outlined">payments</span>
+                        Manage Finances
+                    </a>
+                    <a href="{{ url_for('admin_center_create') }}" class="mobile-action-btn secondary">
+                        <span class="material-symbols-outlined">add_business</span>
+                        Add Center
+                    </a>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] p-8 border border-border-light dark:border-border-dark shadow-sm shadow-slate-200/50 dark:shadow-none transition-all hover:shadow-md">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500">
+                                <span class="material-symbols-outlined">store</span>
+                            </div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Centers</span>
+                        </div>
+                        <p class="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">{{ total_centers }}</p>
+                        <p class="text-sm text-green-500 dark:text-green-400 mt-2 font-bold flex items-center gap-1">
+                            <span class="material-symbols-outlined text-xs">check_circle</span>
+                            {{ total_centers }} active hubs
+                        </p>
+                    </div>
+
+                    <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] p-8 border border-border-light dark:border-border-dark shadow-sm shadow-slate-200/50 dark:shadow-none transition-all hover:shadow-md">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined">account_balance_wallet</span>
+                            </div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Balance</span>
+                        </div>
+                        <p class="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">${{ "%.2f"|format(total_balance) }}</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 font-bold">Total Network Value</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] p-8 border border-border-light dark:border-border-dark shadow-sm shadow-slate-200/50 dark:shadow-none transition-all hover:shadow-md">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500">
+                                <span class="material-symbols-outlined">pending</span>
+                            </div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending</span>
+                        </div>
+                        <p class="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">{{ pending_receipts }}</p>
+                        <p class="text-sm text-amber-500 mt-2 font-bold flex items-center gap-1">
+                            <span class="material-symbols-outlined text-xs">priority_high</span>
+                            Awaiting Review
+                        </p>
+                    </div>
+
+                    <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] p-8 border border-border-light dark:border-border-dark shadow-sm shadow-slate-200/50 dark:shadow-none transition-all hover:shadow-md">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-500">
+                                <span class="material-symbols-outlined">trending_up</span>
+                            </div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Growth</span>
+                        </div>
+                        <p class="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">+12%</p>
+                        <p class="text-sm text-purple-500 mt-2 font-bold">Monthly Revenue</p>
+                    </div>
+                </div>
+
+                <!-- ===== QUICK NAVIGATION GRID (mobile-optimized cards) ===== -->
+                <div class="mb-8">
+                    <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 px-2">Management Suite</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <a href="{{ url_for('admin_centers') }}"
+                            class="bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-[2.5rem] p-6 flex flex-col items-start gap-4 hover:shadow-xl hover:border-primary/50 transition-all group shadow-sm shadow-slate-200/50 dark:shadow-none">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-2xl">store</span>
+                            </div>
+                            <div>
+                                <span class="text-base font-black text-slate-900 dark:text-white block tracking-tight">Centers</span>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Franchise Network</span>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('admin_stock') }}"
+                            class="bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-[2.5rem] p-6 flex flex-col items-start gap-4 hover:shadow-xl hover:border-blue-500/50 transition-all group shadow-sm shadow-slate-200/50 dark:shadow-none">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-2xl">inventory_2</span>
+                            </div>
+                            <div>
+                                <span class="text-base font-black text-slate-900 dark:text-white block tracking-tight">Stock</span>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Inventory Flow</span>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('admin_users') }}"
+                            class="bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-[2.5rem] p-6 flex flex-col items-start gap-4 hover:shadow-xl hover:border-purple-500/50 transition-all group shadow-sm shadow-slate-200/50 dark:shadow-none">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-500 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-2xl">group</span>
+                            </div>
+                            <div>
+                                <span class="text-base font-black text-slate-900 dark:text-white block tracking-tight">Users</span>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Access Control</span>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('admin_products') }}"
+                            class="bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-[2.5rem] p-6 flex flex-col items-start gap-4 hover:shadow-xl hover:border-orange-500/50 transition-all group shadow-sm shadow-slate-200/50 dark:shadow-none">
+                            <div class="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-2xl">inventory</span>
+                            </div>
+                            <div>
+                                <span class="text-base font-black text-slate-900 dark:text-white block tracking-tight">Products</span>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Master Catalog</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Desktop Quick Actions -->
+                <div class="hidden md:grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <a href="{{ url_for('admin_receipts') }}"
+                        class="bg-primary hover:bg-primary-vibrant rounded-[2.5rem] p-10 transition-all hover:scale-[1.02] shadow-lg shadow-primary/20 flex flex-col justify-between h-56 group">
+                        <div class="flex justify-between items-start">
+                            <span class="material-symbols-outlined text-5xl text-background-dark">receipt_long</span>
+                            <span class="material-symbols-outlined text-background-dark/50 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-background-dark tracking-tight">Review Receipts</h3>
+                            <p class="text-sm text-background-dark/80 font-bold mt-1">Approve or reject pending receipts</p>
+                        </div>
+                    </a>
+
+                    <a href="{{ url_for('admin_finances') }}"
+                        class="bg-white dark:bg-surface-dark hover:border-primary border border-border-light dark:border-border-dark rounded-[2.5rem] p-10 transition-all hover:scale-[1.02] shadow-sm flex flex-col justify-between h-56 group">
+                        <div class="flex justify-between items-start">
+                            <span class="material-symbols-outlined text-5xl text-primary">account_balance</span>
+                            <span class="material-symbols-outlined text-slate-300 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Manage Finances</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 font-bold mt-1">View balances and withdrawals</p>
+                        </div>
+                    </a>
+
+                    <a href="{{ url_for('admin_center_create') }}"
+                        class="bg-white dark:bg-surface-dark hover:border-primary border border-border-light dark:border-border-dark rounded-[2.5rem] p-10 transition-all hover:scale-[1.02] shadow-sm flex flex-col justify-between h-56 group">
+                        <div class="flex justify-between items-start">
+                            <span class="material-symbols-outlined text-5xl text-primary">add_business</span>
+                            <span class="material-symbols-outlined text-slate-300 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Add Center</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 font-bold mt-1">Create a new franchise center</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification" class="fixed top-20 right-4 z-50 hidden">
+        <div class="px-6 py-4 rounded-lg shadow-lg text-slate-900 dark:text-white"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-surface-dark border-t border-border-light dark:border-border-dark py-6 px-6 text-center">
+        <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">
+            <a href="{{ url_for('privacy_policy') }}" class="hover:text-primary-vibrant transition-colors">Privacy Policy</a> &nbsp;·&nbsp;
+            <a href="{{ url_for('terms_conditions') }}" class="hover:text-primary-vibrant transition-colors">Terms & Conditions</a>
+        </p>
+        <p class="text-sm text-slate-400 dark:text-slate-500 mt-3">
+            Built with <span class="text-red-500 animate-pulse">♥</span> by
+            <a href="https://wa.link/vo873l" target="_blank" rel="noopener noreferrer"
+                class="font-bold text-primary dark:text-primary hover:text-primary-vibrant transition-colors">Maxle Tech Conceptz</a>
+        </p>
+    </footer>
+
+    <!-- Tour Configuration -->
+    <input type="hidden" id="show-tour-flag" value="{{ 'true' if session.get('is_first_login') else 'false' }}">
+    <input type="hidden" id="user-role-flag" value="{{ session.get('role', '') }}">
+
+    <!-- Intro.js Library -->
+    <script src="https://unpkg.com/intro.js/minified/intro.min.js"></script>
+    <!-- Custom Tour Script -->
+    <script src="{{ url_for('static', filename='js/tour.js') }}"></script>
+    <!-- Sidebar Toggle Script -->
+    <script src="{{ url_for('static', filename='js/sidebar-toggle.js') }}"></script>
+
+    <!-- Mobile Bottom Navigation (shown ≤768px via CSS) -->
+        <!-- ── More Bottom Sheet Overlay ── -->
+    <div id="moreSheetOverlay"></div>
+
+    <!-- ── More Bottom Sheet ── -->
+    <div id="moreBottomSheet" role="dialog" aria-modal="true" aria-label="More options">
+        <div class="more-sheet-handle"></div>
+        <div class="more-sheet-header">
+            <span class="more-sheet-title">More</span>
+            <button id="moreSheetClose" class="more-sheet-close" aria-label="Close">
+                <span class="material-symbols-outlined" style="font-size:18px">close</span>
+            </button>
+        </div>
+        <div class="more-sheet-items">
+            <a href="{{ url_for('admin_centers') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint in ['admin_centers','admin_center_create','admin_center_edit','admin_center_analytics'] }}">
+                <div class="item-icon" style="background:rgba(0,135,81,0.1);color:#008751;">
+                    <span class="material-symbols-outlined">store</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Centers</span>
+                    <span class="item-sublabel">Manage franchise centers</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('admin_stock') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint in ['admin_stock','admin_center_analytics'] }}">
+                <div class="item-icon" style="background:rgba(234,179,8,0.1);color:#eab308;">
+                    <span class="material-symbols-outlined">inventory_2</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Stock</span>
+                    <span class="item-sublabel">Allocate & monitor inventory</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('admin_users') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint in ['admin_users','admin_user_create'] }}">
+                <div class="item-icon" style="background:rgba(99,102,241,0.1);color:#818cf8;">
+                    <span class="material-symbols-outlined">group</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Users</span>
+                    <span class="item-sublabel">Manage system users</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('admin_products') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint in ['admin_products','admin_product_create','admin_product_edit'] }}">
+                <div class="item-icon" style="background:rgba(249,115,22,0.1);color:#fb923c;">
+                    <span class="material-symbols-outlined">inventory</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Products</span>
+                    <span class="item-sublabel">Product catalog</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('admin_payouts') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint in ['admin_payouts','admin_payout_edit'] }}">
+                <div class="item-icon" style="background:rgba(16,185,129,0.1);color:#34d399;">
+                    <span class="material-symbols-outlined">attach_money</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Product Payouts</span>
+                    <span class="item-sublabel">Payout configuration</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('admin_withdrawals') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint == 'admin_withdrawals' }}">
+                <div class="item-icon" style="background:rgba(239,68,68,0.1);color:#f87171;">
+                    <span class="material-symbols-outlined">account_balance</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Withdrawals</span>
+                    <span class="item-sublabel">Center withdrawal records</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            <a href="{{ url_for('logout') }}" class="more-sheet-item logout-item">
+                <div class="item-icon">
+                    <span class="material-symbols-outlined">logout</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Logout</span>
+                    <span class="item-sublabel">Sign out of your account</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;">logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Bottom Navigation Bar ── -->
+    <nav id="mobileBottomNav">
+        <a href="{{ url_for('admin_dashboard') }}"
+            class="bottom-nav-item {{ 'active' if request.endpoint == 'admin_dashboard' }}">
+            <span class="material-symbols-outlined">home</span>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('admin_receipts') }}"
+            class="bottom-nav-item {{ 'active' if request.endpoint in ['admin_receipts','admin_receipt_detail'] }}">
+            <span class="material-symbols-outlined">receipt</span>
+            <span>Receipts</span>
+        </a>
+        <button onclick="toggleTheme()" class="bottom-nav-item">
+            <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+            <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            <span>Theme</span>
+        </button>
+        <a href="{{ url_for('admin_finances') }}"
+            class="bottom-nav-item {{ 'active' if request.endpoint == 'admin_finances' }}">
+            <span class="material-symbols-outlined">payments</span>
+            <span>Finances</span>
+        </a>
+        <button id="moreNavBtn" type="button"
+            class="bottom-nav-item {{ 'more-active' if request.endpoint in ['admin_centers','admin_center_create','admin_center_edit','admin_center_analytics','admin_stock','admin_users','admin_user_create','admin_products','admin_product_create','admin_product_edit','admin_payouts','admin_payout_edit','admin_withdrawals'] }}"
+            aria-haspopup="dialog">
+            <span class="material-symbols-outlined">more_horiz</span>
+            <span>More</span>
+        </button>
+    </nav>
+    <script src="{{ url_for('static', filename='js/more-menu.js') }}"></script>
+
+</body>
+
+</html>

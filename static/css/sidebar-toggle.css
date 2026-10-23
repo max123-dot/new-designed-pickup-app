@@ -1,0 +1,59 @@
+/* Mobile Sidebar Styles */
+@media (max-width: 1024px) {
+
+    /* Hide sidebar by default on mobile */
+    #sidebar {
+        transform: translateX(-100%);
+        width: 16rem;
+        /* w-64 */
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100%;
+        z-index: 50;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    /* Show sidebar when open class is added */
+    #sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    /* Overlay styles */
+    #sidebarOverlay {
+        display: none;
+        /* Hidden by default */
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 30;
+    }
+
+    #sidebarOverlay.overlay-open {
+        display: block;
+    }
+
+    /* Reset main content margin on mobile */
+    #mainContent {
+        margin-left: 0 !important;
+        width: 100%;
+    }
+}
+
+/* Desktop Styles */
+@media (min-width: 1025px) {
+    #sidebar {
+        transform: translateX(0);
+        transition: transform 0.3s ease-in-out;
+    }
+
+    /* Collapse sidebar on desktop */
+    #sidebar.sidebar-collapsed {
+        transform: translateX(-100%);
+    }
+
+    /* Expand main content when sidebar is collapsed */
+    #mainContent.main-expanded {
+        margin-left: 0 !important;
+    }
+}

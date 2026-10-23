@@ -1,0 +1,77 @@
+{% extends 'owner/base.html' %}
+
+{% block title %}System Analytics - Owner Panel{% endblock %}
+
+{% block content %}
+<div class="mb-10">
+    <h1 class="text-3xl font-extrabold flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary text-4xl">analytics</span>
+        Network Performance
+    </h1>
+    <p class="text-slate-400 mt-2">Real-time breakdown of activity across all centers.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    {% for center in center_stats %}
+    <div class="card-appear bg-surface-card border border-border-card rounded-[2.5rem] overflow-hidden shadow-xl group hover:border-primary/30 transition-all">
+        <div class="p-8 border-b border-border-card bg-white/[0.02] flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-3xl">location_on</span>
+                </div>
+            <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-white/10 transition-colors text-slate-400" title="Toggle Theme">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+
+                <div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white">{{ center.name }}</h3>
+                    <p class="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em]">Operational Unit</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-2xl font-black text-slate-900 dark:text-white">₦{{ "{:,.2f}".format(center.balance) }}</p>
+                <p class="text-[10px] text-emerald-400 uppercase font-black tracking-widest">Available Funds</p>
+            </div>
+        </div>
+        
+        <div class="p-8 grid grid-cols-2 gap-6 bg-background-dark/30">
+            <div class="p-6 bg-surface-card rounded-2xl border border-border-card shadow-inner">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="material-symbols-outlined text-blue-400 text-xl">inventory_2</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Inventory</span>
+                </div>
+                <p class="text-2xl font-black text-slate-900 dark:text-white">{{ center.stock_units }}</p>
+                <p class="text-xs text-slate-500 mt-1">Total units in stock</p>
+            </div>
+            
+            <div class="p-6 bg-surface-card rounded-2xl border border-border-card shadow-inner">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="material-symbols-outlined text-purple-400 text-xl">receipt</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Activity</span>
+                </div>
+                <p class="text-2xl font-black text-slate-900 dark:text-white">{{ center.receipt_count }}</p>
+                <p class="text-xs text-slate-500 mt-1">Processed transactions</p>
+            </div>
+        </div>
+        
+        <div class="px-8 py-4 bg-white/[0.01] flex items-center justify-between">
+            <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Center Status</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> SYNCED
+            </span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not center_stats %}
+<div class="py-20 text-center">
+    <div class="w-20 h-20 bg-surface-card border border-border-card rounded-[2.5rem] flex items-center justify-center mx-auto mb-6">
+        <span class="material-symbols-outlined text-slate-600 text-4xl">cloud_off</span>
+    </div>
+    <h3 class="text-xl font-bold text-slate-400">No centers registered yet</h3>
+    <p class="text-slate-600 mt-2">Activity will appear here once centers are created by Super Admins.</p>
+</div>
+{% endif %}
+{% endblock %}

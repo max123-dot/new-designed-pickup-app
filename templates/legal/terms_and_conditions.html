@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions - Emiral Pickup Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008751",
+                        "primary-vibrant": "#32d74b",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#04160e",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#062016",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-600 dark:text-slate-200 font-display antialiased transition-colors duration-300">
+    <div class="max-w-4xl mx-auto px-6 py-12">
+        <div class="mb-12 text-center">
+            <a href="{{ url_for('login') }}" class="inline-block mb-6 p-3 bg-white dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-[#1a3a2d]">
+                <img src="{{ url_for('static', filename='images/emiral-logo.png') }}" alt="Emiral Hub" class="h-12 w-auto">
+            </a>
+            <h1 class="text-4xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">Terms & Conditions</h1>
+            <p class="text-slate-500 dark:text-slate-400 font-medium">Effective Date: April 30, 2026</p>
+        </div>
+
+        <div class="bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-[#1a3a2d] rounded-[2.5rem] p-8 md:p-12 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-10 leading-relaxed">
+            <section>
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-green-50 dark:bg-primary/10 text-primary-vibrant dark:text-primary mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">1. Acceptance of Terms</h2>
+                <p>By accessing and using the Emiral Pickup Hub dashboard, you agree to be bound by these Terms and Conditions. This is an internal system reserved for authorized personnel only.</p>
+            </section>
+
+            <section>
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-500 mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">2. Authorized Use</h2>
+                <p>Users must only access the sections of the dashboard relevant to their assigned role (Owner, Super Admin, or Manager). Unauthorized attempts to access restricted areas or data are strictly prohibited and may result in account termination.</p>
+            </section>
+
+            <section>
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-500 mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">3. Account Security</h2>
+                <p>Users are responsible for maintaining the confidentiality of their login credentials. Any activity occurring under your account is your responsibility. You must immediately notify the system administrator of any unauthorized use.</p>
+            </section>
+
+            <section>
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-orange-50 dark:bg-orange-500/10 text-orange-500 mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">4. Accuracy of Data</h2>
+                <p>Managers and Admins are responsible for the accuracy of data entered into the system, including inventory counts, receipt uploads, and financial records. Deliberate entry of false information may lead to disciplinary action.</p>
+            </section>
+
+            <section>
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-500 mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">5. Intellectual Property</h2>
+                <p>All content, designs, and code within the Emiral Pickup Hub are the property of Emiral Hub and its developers. No part of this system may be reproduced or redistributed without explicit permission.</p>
+            </section>
+
+            <section>
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-500 mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">6. Limitation of Liability</h2>
+                <p>Emiral Pickup Hub is provided "as is". We are not liable for any indirect, incidental, or consequential damages arising from the use or inability to use the system.</p>
+            </section>
+        </div>
+
+        <div class="mt-12 text-center">
+            <a href="{{ url_for('login') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-surface-dark border border-slate-200 dark:border-border-card rounded-2xl text-slate-600 dark:text-slate-300 font-bold hover:shadow-lg hover:shadow-slate-200 dark:hover:shadow-none transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-vibrant" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                </svg>
+                Back to Login
+            </a>
+        </div>
+    </div>
+</body>
+</html>

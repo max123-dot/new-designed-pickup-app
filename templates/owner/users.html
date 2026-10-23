@@ -1,0 +1,284 @@
+{% extends 'owner/base.html' %}
+
+{% block title %}Access Control - Owner Panel{% endblock %}
+
+{% block head %}
+<style>
+    .confirm-btn {
+        background: rgba(17, 212, 131, 0.12);
+        color: #008751;
+        border: 1px solid rgba(17, 212, 131, 0.3);
+    }
+    .confirm-btn:hover { background: rgba(17, 212, 131, .22); border-color: rgba(17, 212, 131, .6); }
+    .revoke-btn {
+        background: rgba(239, 68, 68, 0.12);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .revoke-btn:hover { background: rgba(239, 68, 68, .22); border-color: rgba(239, 68, 68, .6); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-extrabold flex items-center gap-3">
+            <span class="material-symbols-outlined text-owner-gold text-4xl">vpn_key</span>
+            Access Control
+        </h1>
+        <p class="text-slate-400 mt-2">Manage application access by confirming user payments.</p>
+    </div>
+    
+    <div class="flex gap-2">
+        <div class="bg-surface-card border border-border-card px-5 py-2 rounded-2xl">
+            <p class="text-[10px] text-slate-500 uppercase font-black tracking-widest">Active</p>
+            <p class="text-xl font-bold text-emerald-400" id="confirmedCount">{{ confirmed_count }}</p>
+        </div>
+        <div class="bg-surface-card border border-border-card px-5 py-2 rounded-2xl">
+            <p class="text-[10px] text-slate-500 uppercase font-black tracking-widest">Locked</p>
+            <p class="text-xl font-bold text-red-400" id="pendingCount">{{ pending_count }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Search + filter -->
+<div class="flex flex-col sm:flex-row gap-4 mb-8 bg-surface-card p-4 rounded-[2.5rem] border border-border-card shadow-lg">
+    <div class="relative flex-1">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-500">search</span>
+        <input id="searchInput" type="text" placeholder="Search users..."
+            class="w-full pl-12 pr-4 py-3 rounded-2xl bg-background-dark border border-border-card text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:border-primary/50 transition shadow-inner">
+    </div>
+    <div class="flex p-1 bg-background-dark rounded-2xl border border-border-card shrink-0">
+        <button onclick="filterByStatus('all')" id="filter-all"
+            class="filter-btn px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-primary text-background-dark transition-all">All</button>
+        <button onclick="filterByStatus('pending')" id="filter-pending"
+            class="filter-btn px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:text-red-400 transition-all">Pending</button>
+        <button onclick="filterByStatus('confirmed')" id="filter-confirmed"
+            class="filter-btn px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:text-emerald-400 transition-all">Confirmed</button>
+    </div>
+</div>
+
+<!-- Users Table Card -->
+<div class="bg-surface-card border border-border-card rounded-[2.5rem] overflow-hidden shadow-2xl">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-white/5 border-b border-border-card">
+                    <th class="py-5 px-8 text-xs font-black text-slate-500 uppercase tracking-widest">User Details</th>
+                    <th class="py-5 px-8 text-xs font-black text-slate-500 uppercase tracking-widest">System Role</th>
+                    <th class="py-5 px-8 text-xs font-black text-slate-500 uppercase tracking-widest">Access Status</th>
+                    <th class="py-5 px-8 text-xs font-black text-slate-500 uppercase tracking-widest text-right">Operations</th>
+                </tr>
+            </thead>
+            <tbody id="usersTableBody">
+                {% for user in users %}
+                <tr class="user-row border-b border-border-card/50 hover:bg-white/[0.02] transition-colors" 
+                    data-username="{{ user.username|lower }}" 
+                    data-status="{{ 'confirmed' if user.payment_confirmed else 'pending' }}">
+                    <td class="py-5 px-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center text-slate-400 border border-white/10 shadow-lg">
+                                <span class="material-symbols-outlined text-2xl">person</span>
+                            </div>
+            <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-white/10 transition-colors text-slate-400" title="Toggle Theme">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+
+                            <div>
+                                <p class="font-bold text-slate-900 dark:text-white">{{ user.username }}</p>
+                                <p class="text-[10px] text-slate-500 uppercase tracking-tighter">ID: #{{ user.id }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-5 px-8">
+                        <span class="inline-flex px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border
+                            {% if user.role == 'super_admin' %}bg-purple-500/10 text-purple-400 border-purple-500/20
+                            {% else %}bg-blue-500/10 text-blue-400 border-blue-500/20{% endif %}">
+                            {{ user.role|replace('_', ' ') }}
+                        </span>
+                    </td>
+                    <td class="py-5 px-8">
+                        <div class="payment-badge-{{ user.id }}">
+                            {% if user.payment_confirmed %}
+                            <span class="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+                                FULL ACCESS
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-2 text-red-400 text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.5)]"></span>
+                                RESTRICTED
+                            </span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="py-5 px-8 text-right">
+                        <div class="flex items-center justify-end gap-3">
+                            <button onclick="openChangePasswordModal(this)" data-user-id="{{ user.id }}" data-username="{{ user.username }}"
+                                class="p-2.5 rounded-xl border border-blue-500/30 text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 transition-all group" title="Change Password">
+                                <span class="material-symbols-outlined text-xl group-hover:rotate-12 transition-transform">lock_reset</span>
+                            </button>
+                            <button data-user-id="{{ user.id }}" data-confirmed="{{ 'true' if user.payment_confirmed else 'false' }}" onclick="togglePayment(this)"
+                                class="{% if user.payment_confirmed %}revoke-btn{% else %}confirm-btn{% endif %} px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all">
+                                {% if user.payment_confirmed %}Revoke{% else %}Grant Access{% endif %}
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Password Modal -->
+<div id="passwordModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-background-dark/80 backdrop-blur-md" onclick="closeChangePasswordModal()"></div>
+    <div class="relative w-full max-w-sm bg-surface-card border border-border-card rounded-[2.5rem] shadow-2xl overflow-hidden card-appear">
+        <div class="p-8 border-b border-border-card text-center">
+            <div class="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center mx-auto mb-4 border border-blue-500/20">
+                <span class="material-symbols-outlined text-blue-400 text-3xl">lock</span>
+            </div>
+            <h3 class="font-black text-2xl text-slate-900 dark:text-white">Reset Password</h3>
+            <p class="text-slate-500 text-sm mt-1" id="passwordModalUsername"></p>
+        </div>
+        <div class="p-8 space-y-6">
+            <div>
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">New Secure Password</label>
+                <input type="text" id="newPassword" class="w-full px-5 py-4 rounded-2xl bg-background-dark border border-border-card text-slate-900 dark:text-white focus:outline-none focus:border-primary/50 transition shadow-inner" placeholder="••••••••">
+            </div>
+            <div class="flex gap-4">
+                <button onclick="closeChangePasswordModal()" class="flex-1 px-6 py-4 rounded-2xl text-xs font-black uppercase tracking-widest text-slate-400 bg-white/5 hover:bg-white/10 transition-all border border-white/10">Cancel</button>
+                <button id="savePasswordBtn" onclick="submitChangePassword()" class="flex-1 px-6 py-4 rounded-2xl text-xs font-black uppercase tracking-widest bg-primary text-background-dark hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let confirmedTotal = parseInt(document.getElementById('confirmedCount').textContent);
+    let pendingTotal = parseInt(document.getElementById('pendingCount').textContent);
+
+    async function togglePayment(btn) {
+        const userId = btn.dataset.userId;
+        const isConfirmed = btn.dataset.confirmed === 'true';
+        const action = isConfirmed ? 'revoke-payment' : 'confirm-payment';
+        const originalTxt = btn.textContent.trim();
+
+        btn.disabled = true;
+        btn.textContent = '...';
+
+        try {
+            const res = await fetch(`/api/users/${userId}/${action}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                const nowConfirmed = data.payment_confirmed;
+                btn.dataset.confirmed = nowConfirmed ? 'true' : 'false';
+                btn.className = (nowConfirmed ? 'revoke-btn' : 'confirm-btn') + ' px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all';
+                btn.textContent = nowConfirmed ? 'Revoke' : 'Grant Access';
+                btn.disabled = false;
+
+                const badge = document.querySelector(`.payment-badge-${userId}`);
+                if (nowConfirmed) {
+                    badge.innerHTML = `<span class="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold"><span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span> FULL ACCESS</span>`;
+                    confirmedTotal++; pendingTotal--;
+                } else {
+                    badge.innerHTML = `<span class="inline-flex items-center gap-2 text-red-400 text-xs font-bold"><span class="w-2 h-2 rounded-full bg-red-400 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.5)]"></span> RESTRICTED</span>`;
+                    confirmedTotal--; pendingTotal++;
+                }
+
+                document.getElementById('confirmedCount').textContent = confirmedTotal;
+                document.getElementById('pendingCount').textContent = pendingTotal;
+                btn.closest('.user-row').dataset.status = nowConfirmed ? 'confirmed' : 'pending';
+                showToast(data.message, 'success');
+            }
+        } catch (e) {
+            btn.disabled = false;
+            btn.textContent = originalTxt;
+            showToast('Error updating access', 'error');
+        }
+    }
+
+    let currentFilter = 'all';
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function filterByStatus(status) {
+        currentFilter = status;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-background-dark');
+            b.classList.add('text-slate-500');
+        });
+        const active = document.getElementById(`filter-${status}`);
+        active.classList.add('bg-primary', 'text-background-dark');
+        active.classList.remove('text-slate-500');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('.user-row').forEach(row => {
+            const nameMatch = row.dataset.username.includes(q);
+            const statusMatch = currentFilter === 'all' || row.dataset.status === currentFilter;
+            row.style.display = (nameMatch && statusMatch) ? '' : 'none';
+        });
+    }
+
+    function showToast(msg, type) {
+        const t = document.createElement('div');
+        t.className = `fixed bottom-10 left-1/2 -translate-x-1/2 z-[200] px-8 py-4 rounded-2xl shadow-2xl text-slate-900 dark:text-white font-bold text-sm bg-surface-card border border-border-card transition-all transform animate-bounce`;
+        t.innerHTML = `<div class="flex items-center gap-3">
+            <span class="material-symbols-outlined ${type === 'success' ? 'text-primary' : 'text-red-400'}">info</span>
+            ${msg}
+        </div>`;
+        document.body.appendChild(t);
+        setTimeout(() => { t.remove(); }, 3000);
+    }
+
+    let pwUserId = null;
+    function openChangePasswordModal(btn) {
+        pwUserId = btn.dataset.userId;
+        document.getElementById('passwordModalUsername').textContent = btn.dataset.username;
+        document.getElementById('newPassword').value = '';
+        document.getElementById('passwordModal').classList.remove('hidden');
+    }
+    function closeChangePasswordModal() {
+        document.getElementById('passwordModal').classList.add('hidden');
+    }
+    async function submitChangePassword() {
+        const newPassword = document.getElementById('newPassword').value;
+        if (!newPassword || newPassword.length < 4) {
+            showToast('Password too short', 'error');
+            return;
+        }
+        try {
+            const res = await fetch(`/api/users/${pwUserId}/change-password`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ new_password: newPassword })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Password updated', 'success');
+                closeChangePasswordModal();
+            }
+        } catch (e) { showToast('Update failed', 'error'); }
+    }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+</script>
+{% endblock %}

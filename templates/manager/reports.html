@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<script>
+    if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        document.documentElement.classList.remove('dark')
+    } else {
+        document.documentElement.classList.add('dark')
+    }
+</script>
+<script>
+    if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        document.documentElement.classList.remove('dark')
+    } else {
+        document.documentElement.classList.add('dark')
+    }
+</script>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Reports - Emiral Pickup Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008751",
+                        "primary-vibrant": "#32d74b",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#04160e",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#062016",
+                        "border-light": "#e2e8f0",
+                        "border-dark": "#1a3a2d",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"] },
+                },
+            },
+        }
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar-toggle.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-adaptive.css') }}">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased transition-colors duration-300">
+    <header class="h-16 flex items-center justify-between px-6 border-b border-border-light dark:border-border-dark bg-white dark:bg-surface-dark sticky top-0 z-[60]">
+        <div class="flex items-center gap-4">
+            <button id="sidebarToggle" class="p-2 hover:bg-slate-700 rounded-lg transition-colors"
+                aria-label="Toggle Sidebar">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+            <div class="flex items-center gap-2">
+                <img src="{{ url_for('static', filename='images/emiral-logo.png') }}" alt="Emiral Hub" class="h-6 w-auto">
+                <span class="font-bold text-lg text-slate-900 dark:text-white">Reports</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors text-slate-400" title="Toggle Theme">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+            <a href="{{ url_for('logout') }}" class="hidden md:flex p-2 text-red-400 hover:bg-red-500/10 rounded-lg" title="Logout">
+                <span class="material-symbols-outlined">logout</span>
+            </a>
+        </div>
+    </header>
+    <div class="flex h-[calc(100vh-4rem)] relative">
+        <!-- Sidebar Overlay -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-30 hidden pointer-events-none"></div>
+
+        <aside id="sidebar" class="fixed w-64 bg-white dark:bg-surface-dark border-r border-border-light dark:border-border-dark p-6 h-[calc(100vh-4rem)] z-50 transition-transform duration-300 flex flex-col">
+            <nav class="space-y-2 flex-1 overflow-y-auto pb-4">
+                <a href="{{ url_for('manager_dashboard') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'manager_dashboard' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">dashboard</span><span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('manager_inventory') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'manager_inventory' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">inventory_2</span><span>Inventory</span>
+                </a>
+                <a href="{{ url_for('manager_upload_receipt') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'manager_upload_receipt' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">upload_file</span><span>Upload Receipt</span>
+                </a>
+                <a href="{{ url_for('manager_transactions') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'manager_transactions' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">receipt_long</span><span>Transactions</span>
+                </a>
+                <a href="{{ url_for('manager_reports') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'manager_reports' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">bar_chart</span><span>Reports</span>
+                </a>
+                <a href="{{ url_for('manager_settings') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'manager_settings' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">settings</span><span>Settings</span>
+                </a>
+            </nav>
+ 
+            <!-- User Profile -->
+            <div class="p-4 border-t border-border-light dark:border-border-dark mt-auto">
+                <div class="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-50 dark:bg-primary/5 mb-2">
+                    <div class="w-9 h-9 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-primary text-lg">person</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ session.get('username', 'Manager')|capitalize }}</p>
+                        <p class="text-xs text-slate-400 truncate">Manager</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-500 hover:bg-red-500/5 transition-colors w-full">
+                    <span class="material-symbols-outlined text-lg">logout</span>
+                    <span class="text-sm font-bold">Logout</span>
+                </a>
+            </div>
+        </aside>
+        <main id="mainContent" class="flex-1 overflow-y-auto p-8 ml-64 transition-all duration-300">
+            <h1 class="text-3xl font-extrabold mb-8 text-slate-900 dark:text-white tracking-tight">Reports & Analytics</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] p-8 border border-border-light dark:border-border-dark shadow-sm shadow-slate-200/50 dark:shadow-none">
+                    <h3 class="text-xl font-bold mb-6 text-slate-900 dark:text-white flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-blue-500/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-blue-500">analytics</span>
+                        </div>
+                        Receipt Statistics
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Total Receipts</span>
+                            <span class="text-xl font-black text-slate-900 dark:text-white">{{ total_receipts }}</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Approved</span>
+                            <span class="text-xl font-black text-emerald-500">{{ approved_receipts }}</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Approval Rate</span>
+                            <span class="text-xl font-black text-primary">
+                                {% if total_receipts > 0 %}{{ "%.1f"|format((approved_receipts / total_receipts) * 100) }}%{% else %}0%{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] p-8 border border-border-light dark:border-border-dark shadow-sm shadow-slate-200/50 dark:shadow-none">
+                    <h3 class="text-xl font-bold mb-6 text-slate-900 dark:text-white flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-emerald-500">payments</span>
+                        </div>
+                        Financial Summary
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Total Revenue</span>
+                            <span class="text-xl font-black text-emerald-500">${{ "%.2f"|format(total_revenue) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Total Withdrawn</span>
+                            <span class="text-xl font-black text-red-500">${{ "%.2f"|format(total_withdrawn) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Current Balance</span>
+                            <span class="text-xl font-black text-primary">${{ "%.2f"|format(center.current_balance) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-surface-dark border-t border-border-light dark:border-border-dark py-8 px-6 text-center">
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+            Built with <span class="text-red-500 animate-pulse">♥</span> by 
+            <a href="https://wa.link/vo873l" target="_blank" rel="noopener noreferrer" class="font-bold text-primary dark:text-primary hover:text-primary-vibrant transition-colors">Maxle Tech Conceptz</a>
+        </p>
+    </footer>
+    <!-- Sidebar Toggle Script -->
+    <script src="{{ url_for('static', filename='js/sidebar-toggle.js') }}"></script>    <!-- ── More Bottom Sheet Overlay ── -->
+    <div id="moreSheetOverlay"></div>
+
+    <!-- ── More Bottom Sheet ── -->
+    <div id="moreBottomSheet" role="dialog" aria-modal="true" aria-label="More options">
+        <div class="more-sheet-handle"></div>
+        <div class="more-sheet-header">
+            <span class="more-sheet-title">More</span>
+            <button id="moreSheetClose" class="more-sheet-close" aria-label="Close">
+                <span class="material-symbols-outlined" style="font-size:18px">close</span>
+            </button>
+        </div>
+        <div class="more-sheet-items">
+            <a href="{{ url_for('manager_inventory') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint == 'manager_inventory' }}">
+                <div class="item-icon" style="background:rgba(234,179,8,0.1);color:#eab308;">
+                    <span class="material-symbols-outlined">inventory_2</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Inventory</span>
+                    <span class="item-sublabel">View your stock levels</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('manager_upload_receipt') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint == 'manager_upload_receipt' }}">
+                <div class="item-icon" style="background:rgba(0,135,81,0.1);color:#008751;">
+                    <span class="material-symbols-outlined">upload_file</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Upload Receipt</span>
+                    <span class="item-sublabel">Submit a new pickup receipt</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('manager_reports') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint == 'manager_reports' }}">
+                <div class="item-icon" style="background:rgba(99,102,241,0.1);color:#818cf8;">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Reports</span>
+                    <span class="item-sublabel">Analytics & performance</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            </a>
+            <a href="{{ url_for('manager_settings') }}"
+                class="more-sheet-item {{ 'active-item' if request.endpoint == 'manager_settings' }}">
+                <div class="item-icon" style="background:rgba(148,163,184,0.1);color:#94a3b8;">
+                    <span class="material-symbols-outlined">settings</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Settings</span>
+                    <span class="item-sublabel">Account & preferences</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;color:#334d3e;">chevron_right</span>
+            <a href="{{ url_for('logout') }}" class="more-sheet-item logout-item">
+                <div class="item-icon">
+                    <span class="material-symbols-outlined">logout</span>
+                </div>
+                <div class="item-text">
+                    <span class="item-label">Logout</span>
+                    <span class="item-sublabel">Sign out of your account</span>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:18px;">logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Bottom Navigation Bar ── -->
+    <nav id="mobileBottomNav">
+        <a href="{{ url_for('manager_dashboard') }}"
+            class="bottom-nav-item {{ 'active' if request.endpoint == 'manager_dashboard' }}">
+            <span class="material-symbols-outlined">home</span>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('manager_transactions') }}"
+            class="bottom-nav-item {{ 'active' if request.endpoint in ['manager_transactions','manager_receipt_detail'] }}">
+            <span class="material-symbols-outlined">receipt</span>
+            <span>Receipts</span>
+        </a>
+        <button onclick="toggleTheme()" class="bottom-nav-item">
+            <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+            <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            <span>Theme</span>
+        </button>
+        <a href="{{ url_for('manager_reports') }}"
+            class="bottom-nav-item {{ 'active' if request.endpoint == 'manager_reports' }}">
+            <span class="material-symbols-outlined">bar_chart</span>
+            <span>Reports</span>
+        </a>
+        <button id="moreNavBtn" type="button"
+            class="bottom-nav-item {{ 'more-active' if request.endpoint in ['manager_inventory','manager_upload_receipt','manager_reports','manager_settings'] }}"
+            aria-haspopup="dialog">
+            <span class="material-symbols-outlined">more_horiz</span>
+            <span>More</span>
+        </button>
+    </nav>
+    <script src="{{ url_for('static', filename='js/more-menu.js') }}"></script>
+    
+</body>
+
+</html>

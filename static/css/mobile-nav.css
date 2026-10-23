@@ -1,0 +1,72 @@
+/* Mobile Bottom Navigation Bar */
+#mobileBottomNav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4.5rem;
+    background-color: #062016;
+    /* surface-dark */
+    border-top: 1px solid #1a3a2d;
+    z-index: 100;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 1rem;
+    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1), 0 -2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+@media (max-width: 1024px) {
+    #mobileBottomNav {
+        display: flex;
+    }
+
+    /* Add padding to body to prevent content being hidden behind the nav */
+    body {
+        padding-bottom: 4.5rem;
+    }
+
+    /* Adjust main content for mobile */
+    #mainContent {
+        padding: 1.25rem !important;
+    }
+
+    /* Make status tabs scrollable on mobile */
+    .status-tabs-container {
+        display: flex !important;
+        overflow-x: auto !important;
+        max-width: 100% !important;
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+
+    .status-tabs-container::-webkit-scrollbar {
+        display: none;
+        /* Chrome, Safari and Opera */
+    }
+}
+
+.bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    /* slate-400 */
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.bottom-nav-item.active {
+    color: #008751;
+    /* primary */
+}
+
+.bottom-nav-item span.material-symbols-outlined {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+}

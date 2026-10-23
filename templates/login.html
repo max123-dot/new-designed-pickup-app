@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <script>
+        if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+            document.documentElement.classList.remove('dark')
+        } else {
+            document.documentElement.classList.add('dark')
+        }
+    </script>
+    <title>Login - Emiral Pickup Hub</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <!-- Custom Animations -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008751",
+                        "primary-vibrant": "#32d74b",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#04160e",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#062016",
+                        "surface-input-light": "#f1f5f9",
+                        "surface-input-dark": "#1d362c",
+                        "border-input-light": "#e2e8f0",
+                        "border-input-dark": "#326751",
+                        "border-light": "#e2e8f0",
+                        "border-dark": "#1a3a2d",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-adaptive.css') }}">
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display antialiased min-h-screen flex flex-col text-slate-900 dark:text-white transition-colors duration-300">
+    <div class="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden p-4">
+        <!-- Background Decorations (Subtle gradients) -->
+        <div
+            class="absolute top-[-20%] left-[-10%] h-[500px] w-[500px] rounded-full bg-primary/5 blur-[120px] pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-[-10%] right-[-10%] h-[400px] w-[400px] rounded-full bg-primary/10 blur-[100px] pointer-events-none">
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="fixed top-4 right-4 z-50 space-y-2">
+            {% for category, message in messages %}
+            <div
+                class="max-w-md px-6 py-4 rounded-lg shadow-lg {% if category == 'success' %}bg-green-500{% elif category == 'danger' %}bg-red-500{% elif category == 'warning' %}bg-yellow-500{% else %}bg-blue-500{% endif %} text-slate-900 dark:text-white animate-slide-in">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Main Login Card -->
+        <div
+            class="relative w-full max-w-[480px] flex flex-col rounded-[2.5rem] bg-white dark:bg-surface-dark shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none border border-slate-100 dark:border-border-dark p-8 sm:p-12 transition-all">
+            <!-- Logo Section -->
+            <div class="flex flex-col items-center justify-center mb-10">
+                <a href="{{ url_for('index') }}" class="mb-6 group">
+                    <img src="{{ url_for('static', filename='images/emiral-logo.png') }}" alt="Emiral Pickup Hub"
+                        class="h-20 w-auto group-hover:scale-105 transition-transform duration-300">
+                </a>
+                <h1 class="text-3xl font-extrabold tracking-tight text-center text-slate-900 dark:text-white">Emiral Pickup Hub</h1>
+                <p class="text-slate-500 dark:text-slate-400 font-medium mt-2 text-center">Internal Franchise Management</p>
+            </div>
+
+            <!-- Login Form -->
+            <form method="POST" action="{{ url_for('login') }}" class="flex flex-col gap-5">
+                <!-- Headline -->
+                <h3 class="text-lg font-bold leading-tight hidden">Log in to your account</h3>
+                <!-- Username Field -->
+                <label class="flex flex-col gap-2">
+                    <span class="text-sm font-bold text-slate-700 dark:text-slate-200 ml-1">Username</span>
+                    <div class="relative">
+                        <input name="username"
+                            class="form-input w-full rounded-2xl border border-border-input-light dark:border-border-input-dark bg-slate-50 dark:bg-surface-input-dark px-5 py-4 text-base outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 dark:text-white placeholder:text-slate-400 transition-all"
+                            placeholder="Enter your username" type="text" required />
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            <span class="material-symbols-outlined">person</span>
+                        </div>
+                    </div>
+                </label>
+                <!-- Password Field -->
+                <label class="flex flex-col gap-2">
+                    <span class="text-sm font-bold text-slate-700 dark:text-slate-200 ml-1">Password</span>
+                    <div class="relative flex items-stretch">
+                        <input name="password"
+                            class="form-input w-full rounded-2xl border border-border-input-light dark:border-border-input-dark bg-slate-50 dark:bg-surface-input-dark px-5 py-4 text-base outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 dark:text-white placeholder:text-slate-400 transition-all pr-14"
+                            placeholder="Enter your password" type="password" required />
+                        <button
+                            class="absolute right-0 top-0 h-full px-4 text-slate-400 hover:text-primary transition-colors flex items-center justify-center"
+                            type="button" onclick="togglePassword(this)">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </button>
+                    </div>
+                </label>
+                <!-- Submit Button -->
+                <button type="submit"
+                    class="mt-4 w-full rounded-2xl bg-primary hover:bg-primary-vibrant text-white dark:text-background-dark font-black py-4 shadow-xl shadow-primary/20 transition-all active:scale-[0.98]">
+                    Log In
+                </button>
+            </form>
+
+            <!-- Test Credentials Info -->
+            <div class="mt-6 p-4 bg-primary/10 rounded-lg border border-primary/20">
+                <p class="text-xs font-semibold text-primary mb-2">Test Credentials:</p>
+                <div class="text-xs space-y-1 text-slate-600 dark:text-slate-300">
+                    <p><strong>Super Admin:</strong> admin@gmail.com / admin123</p>
+                    <p><strong>Manager:</strong> test_manager / manager123</p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-10 pt-8 border-t border-slate-100 dark:border-border-dark text-center">
+                <p class="text-xs text-slate-400 font-medium">
+                    © 2026 Emiral Pickup Hub. Internal use only.
+                </p>
+                <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4">
+                    <a class="text-xs text-slate-500 font-bold hover:text-primary-vibrant transition-colors" href="{{ url_for('privacy_policy') }}">Privacy Policy</a>
+                    <a class="text-xs text-slate-500 font-bold hover:text-primary-vibrant transition-colors" href="{{ url_for('terms_conditions') }}">Terms & Conditions</a>
+                    <a class="text-xs text-slate-500 font-bold hover:text-primary-vibrant transition-colors" href="#">Help Center</a>
+                </div>
+            </div>
+        </div>
+        <!-- Background Image for vibe (Abstract map/network) -->
+        <div class="fixed inset-0 w-full h-full -z-10 opacity-20 pointer-events-none mix-blend-overlay bg-center bg-cover bg-no-repeat"
+            data-alt="Abstract dark network connections background"
+            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBAlXkK3I_W4tIfcE9vbrJ7n1PKcnW3WQMh-N7jTFFp_xvyGmdcjpBwhvKYxJzh-Ctaeb0oWaLhu_JC7T2O3-WDRt7MVZSTpCNCECJ-92u__WVEAUcd4mrwLkBRm1KoXdfygOntsLU31_isSn7FHGbV2OFYeMBYL9GwE-UCErJpq0cNlcvSiIS-4uHJJ_QGqZYZ0VlOHe0xThdD7zevbZxUCmaYQavIkPNC4zDbgGJCYhW7vkQzYPosqkC4wHbGhPm1PpkOru2yTA');">
+        </div>
+    </div>
+
+    <!-- Password Toggle Script -->
+    <script>
+        function togglePassword(button) {
+            const input = button.parentElement.querySelector('input');
+            const icon = button.querySelector('span');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        }
+    
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+</script>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-surface-dark border-t border-border-light dark:border-border-dark py-6 px-6 text-center">
+        <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">
+            Built with <span class="text-red-500 animate-pulse">♥</span> by 
+            <span class="font-bold text-primary dark:text-primary">Maxle Tech Conceptz</span>
+        </p>
+    </footer>
+</body>
+
+</html>

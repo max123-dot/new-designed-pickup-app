@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <script>
+        if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+            document.documentElement.classList.remove('dark')
+        } else {
+            document.documentElement.classList.add('dark')
+        }
+    </script>
+    <title>Edit Product - Emiral Pickup Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008751",
+                        "primary-vibrant": "#32d74b",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#04160e",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#062016",
+                        "border-light": "#e2e8f0",
+                        "border-dark": "#1a3a2d",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"] },
+                },
+            },
+        }
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar-toggle.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-adaptive.css') }}">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased transition-colors duration-300">
+    <header class="h-16 flex items-center justify-between px-6 border-b border-border-light dark:border-border-dark bg-white dark:bg-surface-dark sticky top-0 z-[60]">
+        <div class="flex items-center gap-4">
+            <button id="sidebarToggle" class="p-2 hover:bg-slate-700 rounded-lg transition-colors"
+                aria-label="Toggle Sidebar">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+            <a href="{{ url_for('admin_products') }}" class="text-slate-400 hover:text-primary transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <span class="font-bold text-lg text-slate-900 dark:text-white">Edit Product Registry</span>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-white/10 transition-colors text-slate-400" title="Toggle Theme">
+            <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+            <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+        </button>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="fixed top-20 right-4 z-50 space-y-2">
+        {% for category, message in messages %}
+        <div
+            class="max-w-md px-6 py-4 rounded-xl shadow-2xl {% if category == 'success' %}bg-green-500{% elif category == 'danger' %}bg-red-500{% else %}bg-blue-500{% endif %} text-white font-bold">
+            {{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="flex h-[calc(100vh-4rem)] relative">
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-30 hidden pointer-events-none"></div>
+
+        <aside id="sidebar" class="fixed w-64 bg-white dark:bg-surface-dark border-r border-border-light dark:border-border-dark p-6 h-[calc(100vh-4rem)] z-50 transition-transform duration-300 flex flex-col">
+            <nav class="space-y-2 flex-1 overflow-y-auto pb-4">
+                <a href="{{ url_for('admin_dashboard') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_dashboard' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">dashboard</span><span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('admin_centers') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_centers' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">store</span><span>Centers</span>
+                </a>
+                <a href="{{ url_for('admin_stock') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_stock' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">inventory_2</span><span>Stock</span>
+                </a>
+                <a href="{{ url_for('admin_payouts') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_payouts' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">attach_money</span><span>Product Payouts</span>
+                </a>
+                <a href="{{ url_for('admin_receipts') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_receipts' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">receipt</span><span>Receipts</span>
+                </a>
+                <a href="{{ url_for('admin_finances') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_finances' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">payments</span><span>Finances</span>
+                </a>
+                <a href="{{ url_for('admin_withdrawals') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_withdrawals' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">account_balance</span><span>Withdrawals</span>
+                </a>
+                <a href="{{ url_for('admin_users') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_users' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">group</span><span>Users</span>
+                </a>
+                <a href="{{ url_for('admin_products') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ 'bg-primary/10 text-primary font-bold shadow-sm shadow-primary/5' if request.endpoint == 'admin_products' else 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                    <span class="material-symbols-outlined">inventory</span><span>Products</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-border-light dark:border-border-dark">
+                <div class="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-50 dark:bg-white/5 mb-2">
+                    <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-primary text-lg">admin_panel_settings</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white truncate">Super Admin</p>
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 truncate">Administrator</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors w-full group">
+                    <span class="material-symbols-outlined text-lg group-hover:scale-110 transition-transform">logout</span>
+                    <span class="text-sm font-bold">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="mainContent" class="flex-1 overflow-y-auto p-8 ml-64 transition-all duration-300">
+            <div class="max-w-4xl mx-auto pt-8">
+                <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] p-10 border border-border-light dark:border-border-dark shadow-xl shadow-slate-200/50 dark:shadow-none mb-10">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-2xl">edit_note</span>
+                        </div>
+                        <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Edit Product</h1>
+                    </div>
+                    <p class="text-slate-500 dark:text-slate-400 font-bold ml-16">Update specifications for: <span class="text-primary">{{ product.name }}</span></p>
+                </div>
+
+                <div class="bg-white dark:bg-surface-dark rounded-[2.5rem] border border-border-light dark:border-border-dark shadow-xl shadow-slate-200/50 dark:shadow-none overflow-hidden">
+                    <form action="{{ url_for('admin_product_edit', product_id=product.id) }}" method="POST" class="p-10 space-y-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Product Name</label>
+                                <input type="text" name="name" value="{{ product.name }}" required
+                                    class="w-full bg-slate-50 dark:bg-white/5 border-border-light dark:border-border-dark rounded-2xl px-6 py-4 text-slate-900 dark:text-white font-bold focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                                    placeholder="e.g. Emiral Elixir 75CL">
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Standard Price ($)</label>
+                                <input type="number" step="0.01" name="price" value="{{ product.price }}" required
+                                    class="w-full bg-slate-50 dark:bg-white/5 border-border-light dark:border-border-dark rounded-2xl px-6 py-4 text-slate-900 dark:text-white font-bold focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                                    placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Technical Description</label>
+                            <textarea name="description" rows="4"
+                                class="w-full bg-slate-50 dark:bg-white/5 border-border-light dark:border-border-dark rounded-2xl px-6 py-4 text-slate-900 dark:text-white font-bold focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none resize-none"
+                                placeholder="Describe the product specifications and details...">{{ product.description }}</textarea>
+                        </div>
+
+                        <div class="pt-6">
+                            <button type="submit"
+                                class="w-full bg-primary text-white font-black py-5 rounded-[2rem] hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/30 transition-all active:scale-95 flex items-center justify-center gap-3">
+                                <span class="material-symbols-outlined">save</span>
+                                Update Product Catalog
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/sidebar-toggle.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/more-menu.js') }}"></script>
+</body>
+</html>
